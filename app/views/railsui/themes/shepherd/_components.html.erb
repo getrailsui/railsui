@@ -1,8 +1,7 @@
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 my-8 pb-10">
-
-  <% components = ["Accordions", "Alerts", "Badges", "Breadcrumbs", "Buttons", "Cards", "Datalists", "Dropdowns", "Flash", "Modals", "Navigation", "Pagination", "Tabs", "Toasts", "Tooltips"] %>
+<%= render layout: "railsui/shared/linkables" do %>
+  <% components = ["Accordion", "Alert", "Avatar", "Badge", "Breadcrumb", "Button", "Card", "Combobox", "Datalist", "Dropdown", "Flash", "Modal", "Navigation", "Pagination", "Tab", "Toast", "Tooltip"] %>
 
   <% components.each do |component| %>
-    <%= render "railsui/shared/grid_item", path: eval("systems_components_#{component.downcase}_path"), title: component, description: "Documentation and examples for the #{component.downcase.singularize} component." %>
+    <%= render "railsui/shared/linkable", path: public_send("systems_components_#{component.parameterize(separator: "_")}_path"), title: component, description: "Documentation and examples for the #{component.downcase} component." %>
   <% end %>
-</div>
+<% end %>

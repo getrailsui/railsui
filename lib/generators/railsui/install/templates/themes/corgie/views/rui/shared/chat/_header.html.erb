@@ -5,7 +5,7 @@
     <%= icon "logo", custom_path: "/railsui/logo.svg", class: "size-6  dark:fill-neutral-100 fill-neutral-900 shrink-0 lg:hidden block", variant: :solid %>
   </div>
   <div class="flex items-center justify-end gap-3">
-    <%= link_to rui_chat_new_path, class: "btn btn-rounded btn-ghost size-8" do %>
+    <%= link_to main_app.rui_chat_new_path, class: "btn btn-rounded btn-ghost size-8" do %>
       <%= icon "pencil-square", class: "size-5 stroke-current shrink-0" %>
       <span class="sr-only">New Chat</span>
     <% end %>
