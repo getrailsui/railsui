@@ -20,7 +20,7 @@ Gem::Specification.new do |spec|
     end
   end
 
-  spec.required_ruby_version = '>= 2.7.0'
+  spec.required_ruby_version = '>= 3.1.0'
   spec.require_paths = ["lib"]
   spec.license = "Unlicense" # https://choosealicense.com/no-permission/
 

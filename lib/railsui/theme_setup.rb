@@ -381,7 +381,7 @@ module Railsui
         "railsui-stimulus" => "https://unpkg.com/railsui-stimulus@1.1.2/dist/importmap/index.js",
         "tippy.js" => "https://esm.sh/tippy.js@6.3.7",
         "@popperjs/core" => "https://esm.sh/@popperjs/core@2.11.8",
-        "stimulus-use" => "https://esm.sh/stimulus-use@0.52.2",
+        "stimulus-use" => "https://esm.sh/stimulus-use@0.53.1",
         "flatpickr" => "https://esm.sh/flatpickr@4.6.13"
       }
 
@@ -389,20 +389,20 @@ module Railsui
       theme_specific = case theme
       when "hound"
         {
-          "apexcharts" => "https://esm.sh/apexcharts@3.45.2"
+          "apexcharts" => "https://esm.sh/apexcharts@3.54.1"
         }
       when "shepherd"
         {
-          "apexcharts" => "https://esm.sh/apexcharts@3.45.2",
+          "apexcharts" => "https://esm.sh/apexcharts@3.54.1",
           "hotkeys-js" => "https://esm.sh/hotkeys-js@3.13.15",
-          "photoswipe" => "https://esm.sh/photoswipe@5.4.3",
-          "photoswipe/lightbox" => "https://esm.sh/photoswipe@5.4.3/lightbox"
+          "photoswipe" => "https://esm.sh/photoswipe@5.4.4",
+          "photoswipe/lightbox" => "https://esm.sh/photoswipe@5.4.4/lightbox"
         }
       when "corgie"
         {
-          "marked" => "https://esm.sh/marked@11.1.1",
-          "highlight.js" => "https://esm.sh/highlight.js@11.9.0",
-          "sanitize-html" => "https://esm.sh/sanitize-html@2.11.0"
+          "marked" => "https://esm.sh/marked@11.2.0",
+          "highlight.js" => "https://esm.sh/highlight.js@11.13.0",
+          "sanitize-html" => "https://esm.sh/sanitize-html@2.19.0"
         }
       else
         {}
@@ -491,6 +491,11 @@ module Railsui
       end
     end
 
+    # Bun 1.2+ writes a text-based bun.lock, older versions a binary bun.lockb
+    def bun_lockfile?
+      ["bun.lock", "bun.lockb"].any? { |file| File.exist?(Rails.root.join(file)) }
+    end
+
     def detect_package_manager
       # Check for lock files in order of preference
       if File.exist?(Rails.root.join("yarn.lock"))
@@ -499,7 +504,7 @@ module Railsui
         "npm"
       elsif File.exist?(Rails.root.join("pnpm-lock.yaml"))
         "pnpm"
-      elsif File.exist?(Rails.root.join("bun.lockb"))
+      elsif bun_lockfile?
         "bun"
       elsif File.exist?(Rails.root.join("package.json"))
         # Check for package.json to determine if we should use npm as default
@@ -531,7 +536,7 @@ module Railsui
         "webpack"
       elsif File.exist?(Rails.root.join("rollup.config.js"))
         "rollup"
-      elsif File.exist?(Rails.root.join("bun.lockb"))
+      elsif bun_lockfile?
         "bun"
       elsif File.exist?(Rails.root.join("config/importmap.rb"))
         "importmap"

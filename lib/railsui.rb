@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+require "rails"
+require "action_view"
+require "active_model"
 require "railsui/version"
 require "railsui/engine"
 require "railsui_icon"

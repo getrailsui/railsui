@@ -33,7 +33,7 @@
 <%%= render "rui/shared/fonts" %>
 
 <!-- CDN links for 3rd party CSS -->
-<%%= stylesheet_link_tag "https://unpkg.com/tippy.js@6.3.7/dist/tippy.css", "https://unpkg.com/trix@2.1.8/dist/trix.css", "data-turbo-track": "reload" %>
+<%%= stylesheet_link_tag "https://unpkg.com/tippy.js@6.3.7/dist/tippy.css", "https://unpkg.com/trix@2.1.21/dist/trix.css", "data-turbo-track": "reload" %>
 
 <!-- Various 3rd party JavaScript if necessary -->
 
@@ -49,7 +49,7 @@
 
 <% content_for :erb, flush: true do %>
 <%% content_for :head do %>
-  <%%= javascript_include_tag "https://unpkg.com/alpinejs@3.12.2/dist/cdn.min.js", "data-turbo-track": "reload" %>
+  <%%= javascript_include_tag "https://unpkg.com/alpinejs@3.17.6/dist/cdn.min.js", "data-turbo-track": "reload" %>
 <%% end %>
 <% end %>
 <%= render_snippet active_tab: :erb, erb_filename: "index.html.erb" %>
