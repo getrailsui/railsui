@@ -256,7 +256,7 @@ rails generate railsui:update
 git diff
 ```
 
-This replaces everything in these folders, including any colors you changed in `theme.css`. Use the diff to keep the changes of yours that you need.
+This replaces the files in these folders, including any colors you changed in `theme.css`. It also deletes files that you added to `app/views/rui` or `app/javascript/controllers/railsui`, so keep your own files elsewhere. Use the diff to restore the changes of yours that you need.
 
 - `app/views/rui` and `app/views/layouts/rui`
 - `app/assets/stylesheets/railsui`
