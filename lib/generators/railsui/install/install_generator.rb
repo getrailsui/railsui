@@ -150,7 +150,7 @@ module Railsui
 
         config.save
 
-        Railsui::AgentGuide.new(theme: @theme).write if options[:agents]
+        write_agent_guide(@theme) if options[:agents]
 
         say "
 MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM

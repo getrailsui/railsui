@@ -264,8 +264,8 @@ Run this to add it to an existing app, or to refresh it:
 rails g railsui:agents
 ```
 
-Only the part between the `railsui` markers is replaced. Install with `--no-agents`
-to leave it out.
+Only the part between the `railsui` markers is replaced. Install with
+`rails g railsui:install --no-agents` to leave it out.
 
 ## Updates
 

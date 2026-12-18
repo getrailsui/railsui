@@ -24,7 +24,16 @@ namespace :railsui do
     puts ""
 
     print "Continue? (y/n): "
-    response = $stdin.gets.to_s.strip.downcase
+    if ENV["RAILSUI_SKIP_WARNINGS"]
+      response = "y"
+    elsif (answer = $stdin.gets)
+      response = answer.strip.downcase
+    else
+      puts ""
+      puts "This needs an answer, but there is no terminal to ask in."
+      puts "To migrate, run it again with RAILSUI_SKIP_WARNINGS=1"
+      exit(1)
+    end
 
     unless response == 'y'
       puts "❌ Migration cancelled"
