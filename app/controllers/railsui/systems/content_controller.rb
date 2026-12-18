@@ -3,6 +3,8 @@ require_dependency "railsui/application_controller"
 module Railsui
   module Systems
     class ContentController < ApplicationController
+      include ThemePage
+
       def typography
       end
 
