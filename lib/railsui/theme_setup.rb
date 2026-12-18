@@ -378,7 +378,7 @@ module Railsui
       # Note: @hotwired/stimulus is already provided by Rails, so we don't pin it
       # Using esm.sh CDN which provides optimized ESM builds without process.env references
       base_pins = {
-        "railsui-stimulus" => "https://unpkg.com/railsui-stimulus@1.1.2/dist/importmap/index.js",
+        "railsui-stimulus" => "https://unpkg.com/railsui-stimulus@1.2.0/dist/importmap/index.js",
         "tippy.js" => "https://esm.sh/tippy.js@6.3.7",
         "@popperjs/core" => "https://esm.sh/@popperjs/core@2.11.8",
         "stimulus-use" => "https://esm.sh/stimulus-use@0.53.1",
