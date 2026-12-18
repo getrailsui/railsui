@@ -57,6 +57,14 @@ class TestThemeDocs < Minitest::Test
     assert_empty views
   end
 
+  # Both are split into hundreds of files on the CDN unless they are bundled
+  def test_corgie_pins_bundled_versions_of_packages_with_many_files
+    pins = Class.new { include Railsui::ThemeSetup }.new.importmap_theme_dependencies("corgie")
+
+    assert_match(/\?bundle\z/, pins["highlight.js"])
+    assert_match(/\?bundle\z/, pins["sanitize-html"])
+  end
+
   private
 
   def render_docs(theme, page)

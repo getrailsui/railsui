@@ -400,9 +400,11 @@ module Railsui
         }
       when "corgie"
         {
+          # Without ?bundle these two load as 260 separate files, and one failed
+          # request stops all of the JavaScript on the page
           "marked" => "https://esm.sh/marked@11.2.0",
-          "highlight.js" => "https://esm.sh/highlight.js@11.13.0",
-          "sanitize-html" => "https://esm.sh/sanitize-html@2.19.0"
+          "highlight.js" => "https://esm.sh/highlight.js@11.13.0?bundle",
+          "sanitize-html" => "https://esm.sh/sanitize-html@2.19.0?bundle"
         }
       else
         {}
