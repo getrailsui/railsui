@@ -214,8 +214,8 @@ module Railsui
       add_default_class!(options, "form-input-switch")
       add_error_class!(options) if has_error?(method)
 
-      # Create switch input without hidden field
-      switch_html = @template.check_box(@object_name, method, objectify_options(options.merge(include_hidden: false)), "1", "0")
+      # With the hidden field, as browsers send nothing for a switch that is off
+      switch_html = @template.check_box(@object_name, method, objectify_options(options), "1", "0")
       label_html = label(method, label_text, class: "")
       switch_content = safe_join([switch_html, label_html])
 

@@ -737,14 +737,18 @@ module Railsui
     def copy_railsui_routes
       routes_file = "#{Rails.root}/config/routes.rb"
       route_content = File.read(routes_file)
+      content = +""
 
-      content = <<-RUBY
+      # Rails doesn't boot with the engine mounted twice, so installing again must not add it
+      unless route_content.match?(/^\s*mount Railsui::Engine/)
+        content << <<-RUBY
   if Rails.env.development?
      # Visit the start page for Rails UI any time at /railsui/start
     mount Railsui::Engine, at: "/railsui"
   end
 
-      RUBY
+        RUBY
+      end
 
       # Check if a root route already exists
       unless route_content.match?(/^\s*root\s+/)
@@ -754,6 +758,8 @@ module Railsui
   root action: :index, controller: "railsui/default"
         RUBY
       end
+
+      return if content.empty?
 
       insert_into_file routes_file, "\n#{content}\n", after: "Rails.application.routes.draw do\n", force: true
     end

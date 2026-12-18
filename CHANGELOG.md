@@ -14,9 +14,17 @@ Notes start at 3.5.0. For older versions, see the
 
 ### Fixed
 
+- Turning off a `switch_field` was not saved, because the form sent nothing for it.
+  It now sends `0`, like `check_box`. If your app treats a missing value as off,
+  pass `include_hidden: false` to keep that.
+- Running the installer a second time broke the app, because it added the
+  `/railsui` route twice. If this happened to you, remove one of them from
+  `config/routes.rb`.
 - The installer crashed when its question could not be answered, such as in CI or
   when run by a coding agent. It now explains how to continue.
 - Installing with `--build` crashed in apps that also have `config/importmap.rb`.
+- `rails railsui:migrate_to_tailwindcss_rails` has the same fix for questions that
+  nobody can answer. Set `RAILSUI_SKIP_WARNINGS=1` to continue without being asked.
 
 ## [3.5.0] - 2026-12-18
 
