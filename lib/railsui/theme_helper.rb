@@ -39,6 +39,9 @@ module Railsui
       id = options[:id] || "22"
       variant = options[:variant] || "men"
 
+      # The photos are numbered 0 to 99, but the themes also ask for 100
+      id = id.to_i % 100
+
       "https://randomuser.me/api/portraits/#{variant}/#{id}.jpg"
     end
 

@@ -1,22 +1,14 @@
 Railsui::Engine.routes.draw do
-  resource :admin, only: :show
-  resource :configuration, only: %i[create update] do
-    get 'reset_colors', on: :collection
-  end
+  resource :configuration, only: :create
   resource :systems, only: :show
   resource :routes, only: :show
-  resources :mailers, only: %i[index show]
-  get :delete_page, to: 'configurations#delete_page'
   get :pages, to: 'pages#show'
 
   namespace :systems do
-    get :authentication
     get :components
     get :content
-    get :flash
     get :forms
     get :icons
-    get :pages
     get :scaffolds
 
     namespace :authentication do
@@ -57,7 +49,6 @@ Railsui::Engine.routes.draw do
       get :form_builder
       get :input_group
       get :input
-      get :layout
       get :radio
       get :select
       get :switch
@@ -76,7 +67,6 @@ Railsui::Engine.routes.draw do
       get :datalist
       get :dropdown
       get :flash
-      get :label
       get :modal
       get :navigation
       get :pagination
@@ -103,7 +93,6 @@ Railsui::Engine.routes.draw do
       get :nav_link
       get :spacer
       get :railsui_head
-      get :custom_colors
     end
   end
 

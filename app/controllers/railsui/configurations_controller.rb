@@ -4,17 +4,10 @@ module Railsui
   class ConfigurationsController < ApplicationController
     def create
       config_params = configuration_params.to_h
-      previous_build_mode = Railsui::Configuration.load!.build_mode
 
+      # Runs the update generator, which installs the gems and builds the CSS
       Railsui::Configuration.update(config_params)
 
-      # Handle build mode changes
-      if config_params[:build_mode] && config_params[:build_mode] != previous_build_mode
-        # Build mode changed - regenerate assets appropriately
-        system("bin/rails generate railsui:update")
-      end
-
-      Railsui.build_css
       sleep 1
       Railsui.restart
 
