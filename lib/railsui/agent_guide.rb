@@ -78,7 +78,9 @@ module Railsui
         1. Look for a similar screen or partial in `app/views` and follow it.
         2. For components, copy the markup from the gem. `bundle show railsui` prints
            its folder, and the examples are in `app/views/railsui/themes/#{@theme}/components`.
-           In development, `/railsui` shows them in the browser.
+           Those files are documentation pages: copy only what is inside
+           `content_for :html`, and change `<%%` to `<%`. In development, `/railsui`
+           shows them in the browser.
 
         Rules:
 
@@ -90,8 +92,11 @@ module Railsui
         - Build forms with `form_with(model: record, builder: Railsui::FormBuilder)`. For
           text fields, selects and files it adds the label, help text and errors, so don't
           write those by hand. Options: `label:`, `help:`, `placeholder:` and `required:`.
-        - `check_box`, `radio_button` and `switch_field` don't show help text or errors. Pass
-          `label:`, and add `f.form_help "text"` and `f.error_message(:name)` below them.
+          For `select` they go in the last hash:
+          `f.select :role, choices, {}, { label: "Role", help: "Pick one" }`.
+        - `check_box` and `radio_button` need `label:`, and don't show help text or errors. Add
+          `f.form_help "text"` and `f.error_message(:name)` below them. `switch_field` shows
+          errors, but not help text.
         - Use `icon "name", class: "size-5"` for icons. The names are from Heroicons.
         - Don't add or edit files in these folders, because updating Rails UI replaces them.
           Copy a page from `app/views/rui` elsewhere to change it.

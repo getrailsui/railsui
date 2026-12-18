@@ -40,6 +40,16 @@ class TestThemeSetup < Minitest::Test
     assert_equal "bun", @setup.detect_js_bundler
   end
 
+  def test_unreadable_agent_instructions_do_not_stop_an_update
+    FileUtils.mkdir_p(Rails.root.join("AGENTS.md"))
+    @setup.define_singleton_method(:say) { |text = "", *| puts text }
+    output, = capture_io { @setup.write_agent_guide("hound", only_refresh: true) }
+
+    assert_includes output, "Skipped the instructions"
+  ensure
+    FileUtils.rm_rf(Rails.root.join("AGENTS.md"))
+  end
+
   def test_asks_for_a_flag_when_nobody_can_answer
     output, status = run_setup_check({}, input: "")
 

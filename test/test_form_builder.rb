@@ -6,7 +6,7 @@ class TestFormBuilder < Minitest::Test
   class User
     include ActiveModel::Model
 
-    attr_accessor :dark_mode
+    attr_accessor :dark_mode, :role
   end
 
   def setup
@@ -33,6 +33,23 @@ class TestFormBuilder < Minitest::Test
     html = fragment(@form.switch_field(:dark_mode, wrapper: {class: "custom"}))
 
     assert html.at_css("div.custom > input.form-input-switch")
+  end
+
+  # AGENTS.md tells coding agents about these differences
+  def test_which_fields_show_help_and_errors
+    @form.object.errors.add(:dark_mode, "is wrong")
+
+    assert_equal 1, @form.switch_field(:dark_mode).scan("is wrong").size
+    refute_includes @form.check_box(:dark_mode, label: "Dark"), "is wrong"
+    refute_includes @form.radio_button(:dark_mode, "1", label: "Dark"), "is wrong"
+    assert_includes @form.text_field(:dark_mode, help: "Some help"), "Some help"
+  end
+
+  def test_select_takes_label_and_help_in_the_last_hash
+    html = @form.select(:role, ["Admin"], {}, {label: "Team role", help: "Pick one"})
+
+    assert_includes html, "Team role"
+    assert_includes html, "Pick one"
   end
 
   private
