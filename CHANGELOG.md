@@ -10,7 +10,7 @@ Notes start at 3.5.0. For older versions, see the
 - Instructions for coding agents such as Claude Code and Cursor. The installer adds
   a section to `AGENTS.md` with the classes, form builder and examples of the
   installed app kit, and has `CLAUDE.md` import it. Existing apps can run
-  `rails g railsui:agents`. Install with `--no-agents` to leave it out.
+  `rails g railsui:agents`. Install with `rails g railsui:install --no-agents` to leave it out.
 
 ### Fixed
 

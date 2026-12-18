@@ -36,8 +36,7 @@ module Railsui
         copy_theme_stylesheets(@config.theme)
 
         # The classes differ per theme. Apps without the instructions don't get them here.
-        agent_guide = Railsui::AgentGuide.new(theme: @config.theme)
-        agent_guide.write if agent_guide.installed?
+        write_agent_guide(@config.theme) if Railsui::AgentGuide.new(theme: @config.theme).installed?
 
         # Update Procfile for current mode
         copy_procfile

@@ -726,6 +726,13 @@ module Railsui
     end
 
     # Routes
+    # The instructions are an extra, so a problem with them must not stop the rest
+    def write_agent_guide(theme)
+      Railsui::AgentGuide.new(theme: theme).write
+    rescue Railsui::AgentGuide::Error, SystemCallError => e
+      say "Skipped the instructions for coding agents: #{e.message}", :yellow
+    end
+
     def copy_railsui_routes
       routes_file = "#{Rails.root}/config/routes.rb"
       route_content = File.read(routes_file)
