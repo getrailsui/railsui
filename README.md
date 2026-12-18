@@ -310,3 +310,7 @@ Both build and nobuild modes use the same CSS paths. The only difference between
 ### More Questions?
 
 [Read the more FAQs](https://railsui.com/docs/faqs) or [submit an issue](https://github.com/getrailsui/railsui/issues).
+
+## License
+
+Rails UI is available as open source under the terms of the [MIT License](LICENSE.md). Rails UI Pro is a separate product with its own [license](https://railsui.com/license).
