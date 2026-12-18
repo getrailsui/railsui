@@ -151,7 +151,7 @@ build_mode: nobuild  # or "build"
 ```
 
 Then run the appropriate setup:
-`rails railsui:update`
+`rails generate railsui:update`
 
 ### Installation Warnings
 
@@ -246,6 +246,21 @@ All Rails UI components are built on top of Stimulus.js. An app kit includes cus
 ## Updates
 
 Run `bundle update railsui` from within your project and it should fetch the most recent version of the gem/engine directly from GitHub.
+
+### Updating the pages in your app
+
+Pages, layouts, styles and Stimulus controllers are copied into your app, so updating the gem does not change them. To get the latest versions, commit your work and then run:
+
+```bash
+rails generate railsui:update
+git diff
+```
+
+This replaces everything in these folders, including any colors you changed in `theme.css`. Use the diff to keep the changes of yours that you need.
+
+- `app/views/rui` and `app/views/layouts/rui`
+- `app/assets/stylesheets/railsui`
+- `app/javascript/controllers/railsui`
 
 ### Legacy v2
 

@@ -4,6 +4,8 @@ module Railsui
   module Systems
     module Authentication
       class StaticController < ApplicationController
+        include ThemePage
+
         pages = %w[signup signin confirmation reset_password unlocks change_password overview]
 
         pages.each do |page|
