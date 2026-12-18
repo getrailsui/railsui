@@ -24,7 +24,7 @@ namespace :railsui do
     puts ""
 
     print "Continue? (y/n): "
-    response = STDIN.gets.chomp.downcase
+    response = $stdin.gets.to_s.strip.downcase
 
     unless response == 'y'
       puts "❌ Migration cancelled"

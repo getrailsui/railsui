@@ -8,6 +8,7 @@ module Railsui
       source_root File.expand_path("templates", __dir__)
 
       class_option :build, type: :boolean, default: false, desc: "Install with JS bundler (esbuild, bun, webpack, rollup)"
+      class_option :agents, type: :boolean, default: true, desc: "Add instructions for coding agents to AGENTS.md and CLAUDE.md"
 
       def check_build_mode_requirements
         # If --build flag is used, verify jsbundling-rails is installed BEFORE doing anything
@@ -148,6 +149,8 @@ module Railsui
         end
 
         config.save
+
+        Railsui::AgentGuide.new(theme: @theme).write if options[:agents]
 
         say "
 MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
