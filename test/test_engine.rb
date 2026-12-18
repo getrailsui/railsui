@@ -33,6 +33,14 @@ class TestEngine < Minitest::Test
     assert_empty views.select { |view| File.read(view).match?(/(?<!:)\b(bg|ring)-[a-z]+(-\d+)? (bg|ring)-opacity-\d+/) }
   end
 
+  def test_demo_avatars_stay_within_the_available_photos
+    helpers = ActionController::Base.helpers
+
+    assert_equal "https://randomuser.me/api/portraits/men/0.jpg", helpers.demo_avatar_url(id: "100")
+    assert_equal "https://randomuser.me/api/portraits/women/99.jpg", helpers.demo_avatar_url(id: 99, variant: :women)
+    assert_equal "https://randomuser.me/api/portraits/men/22.jpg", helpers.demo_avatar_url
+  end
+
   private
 
   def action_exists?(controller, action)

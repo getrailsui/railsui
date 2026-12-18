@@ -378,7 +378,9 @@ module Railsui
       # Note: @hotwired/stimulus is already provided by Rails, so we don't pin it
       # Using esm.sh CDN which provides optimized ESM builds without process.env references
       base_pins = {
-        "railsui-stimulus" => "https://unpkg.com/railsui-stimulus@1.2.0/dist/importmap/index.js",
+        # One file that includes tippy.js and flatpickr. The importmap build is 30 files,
+        # and one failed request stops all JavaScript on the page.
+        "railsui-stimulus" => "https://unpkg.com/railsui-stimulus@1.2.0/dist/railsui-stimulus.module.js",
         "tippy.js" => "https://esm.sh/tippy.js@6.3.7",
         "@popperjs/core" => "https://esm.sh/@popperjs/core@2.11.8",
         "stimulus-use" => "https://esm.sh/stimulus-use@0.53.1",
@@ -423,7 +425,9 @@ module Railsui
 
       # Pin external theme dependencies (railsui-stimulus, tippy.js, etc.)
       importmap_theme_dependencies(theme).each do |package, url|
-        pin_statement = "pin \"#{package}\", to: \"#{url}\"\n"
+        # Only download these when the app imports them itself
+        options = %w[tippy.js @popperjs/core flatpickr].include?(package) ? ", preload: false" : ""
+        pin_statement = "pin \"#{package}\", to: \"#{url}\"#{options}\n"
         unless importmap_content.include?("pin \"#{package}\"")
           File.open(importmap_file, 'a') { |f| f.write(pin_statement) }
           say "✓ Pinned #{package}", :green
