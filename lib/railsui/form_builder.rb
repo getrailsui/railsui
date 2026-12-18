@@ -327,14 +327,6 @@ module Railsui
       @object.respond_to?(:errors) && @object.errors[method].present?
     end
 
-    def required_field?(method)
-      return false unless @object.class.respond_to?(:validators_on)
-
-      @object.class.validators_on(method).any? do |validator|
-        validator.is_a?(ActiveModel::Validations::PresenceValidator)
-      end
-    end
-
     private
 
     def required_field?(method)

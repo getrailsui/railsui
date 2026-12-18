@@ -32,7 +32,7 @@
       </button>
       <hr class="my-1 -mx-1.5 dark:border-neutral-600/90" />
 
-      <%= link_to rui_help_path, class: "dropdown-item #{"bg-neutral-50" if current_page?(rui_help_path) }" do %>
+      <%= link_to main_app.rui_help_path, class: "dropdown-item #{"bg-neutral-50" if current_page?(main_app.rui_help_path) }" do %>
         <%= icon "question-mark-circle", class: "size-5 text-neutral-600 dark:text-neutral-300" %>
         Help & Support
       <% end %>

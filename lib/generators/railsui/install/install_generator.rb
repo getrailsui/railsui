@@ -143,7 +143,7 @@ module Railsui
         # Build JavaScript if in build mode (after all packages are installed)
         if @build_mode == "build"
           say "Building JavaScript...", :yellow
-          run "yarn build"
+          run "#{detect_package_manager} run build"
           say "✓ JavaScript built successfully", :green
         end
 

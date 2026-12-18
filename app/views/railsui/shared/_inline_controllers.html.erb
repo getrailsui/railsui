@@ -479,7 +479,7 @@ Stimulus.application.register("railsui-auto-expand-text-area", class extends Sti
 // avoid conflicts with inline versions above.
 if (typeof window.railsuiStimulusLoaded === 'undefined') {
   window.railsuiStimulusLoaded = true;
-  import('https://unpkg.com/railsui-stimulus@1.1.2/dist/railsui-stimulus.module.js').then(module => {
+  import('https://unpkg.com/railsui-stimulus@1.2.0/dist/railsui-stimulus.module.js').then(module => {
     Stimulus.application.register("railsui-clipboard", module.RailsuiClipboard);
     Stimulus.application.register("railsui-count-up", module.RailsuiCountUp);
     Stimulus.application.register("railsui-combobox", module.RailsuiCombobox);

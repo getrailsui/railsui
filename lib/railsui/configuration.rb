@@ -8,7 +8,8 @@ module Railsui
     include ActiveModel::Model
     include Thor::Actions
 
-    attr_accessor :application_name, :support_email, :theme, :body_classes, :build_mode
+    attr_accessor :application_name, :support_email, :theme, :body_classes
+    attr_reader :build_mode
     attr_writer :pages
 
     def initialize(options = {})

@@ -9,7 +9,12 @@ module Railsui
     end
 
     initializer "railsui.theme_helper" do
-      ActiveSupport.on_load :action_controller do
+      # Scope helper registration to ActionController::Base only. The shared
+      # :action_controller hook also fires for ActionController::API, which does
+      # not define `helper` (it lacks AbstractController::Helpers), so using it
+      # here crashes any app that loads an API controller. These are view-layer
+      # helpers and are irrelevant to API controllers regardless.
+      ActiveSupport.on_load :action_controller_base do
         helper Railsui::ThemeHelper
         helper Railsui::MetaTagsHelper
       end

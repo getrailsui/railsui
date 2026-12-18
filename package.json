@@ -6,15 +6,8 @@
   "author": "Andy Leverenz <andy@justalever.com>",
   "private": true,
   "dependencies": {
-    "@hotwired/stimulus": "^3.2.1",
-    "debounce": "^1.2.1",
-    "deepmerge": "^4.3.1",
-    "esbuild": "^0.17.16",
-    "flatpickr": "^4.6.13",
-    "highlight.js": "^11.6.0",
-    "railsui-stimulus": "^1.0.8",
-    "stimulus-use": "^0.52.0",
-    "tippy.js": "^6.3.7",
+    "@hotwired/stimulus": "^3.2.2",
+    "esbuild": "^0.28.2",
     "vanilla-colorful": "^0.7.2"
   },
   "scripts": {
