@@ -243,6 +243,15 @@ Bundled with Rails UI is a gem called [railsui_icon](https://github.com/getrails
 
 All Rails UI components are built on top of Stimulus.js. An app kit includes custom Stimulus controllers and our own JavaScript library called [railsui-stimulus](https://github.com/getrailsui/railsui-stimulus) which is just an extraction of components we find ourselves using in our own apps and between app kits.
 
+### Charts
+
+[Rails UI Charts](https://github.com/getrailsui/railsui_charts) is a separate open source gem with chart helpers for Rails. See the [live demo](https://railsui.com/charts).
+
+```bash
+bundle add railsui_charts
+rails generate railsui_charts:install
+```
+
 ## Updates
 
 Run `bundle update railsui` from within your project and it should fetch the most recent version of the gem/engine directly from GitHub.
