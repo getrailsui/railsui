@@ -35,7 +35,7 @@
     }
     clickOutside(event) {
       const action = event.target.dataset.action
-      if (action == "click->modal#open" || action == "click->modal#open:prevent") return
+      if (action == "click->railsui-modal#open" || action == "click->railsui-modal#open:prevent") return
       this.close(event)
     }
     closeWithEsc(event) {
@@ -277,18 +277,21 @@ Stimulus.application.register("railsui-canvas", class extends Stimulus.Controlle
       }
 
       if (this.hasLauncherTarget) {
-        window.addEventListener('scroll', () => {
-          if (window.scrollY >= 800) {
-            this.launcherTarget.classList.remove('hidden')
-          } else {
-            this.launcherTarget.classList.add('hidden')
-          }
-        })
+        // Small screens scroll the window, larger ones the content area
+        this.scrollers = [window, this.launcherTarget.closest(".scrollbar")].filter(Boolean)
+        this.toggleLauncher = () => {
+          const scrolled = this.scrollers.some((scroller) => (scroller.scrollY ?? scroller.scrollTop) >= 800)
+          this.launcherTarget.classList.toggle("hidden", !scrolled)
+        }
+        this.scrollers.forEach((scroller) => scroller.addEventListener("scroll", this.toggleLauncher, { passive: true }))
       }
+    }
+    disconnect() {
+      this.scrollers?.forEach((scroller) => scroller.removeEventListener("scroll", this.toggleLauncher))
     }
     scrollToTop(event) {
       event.preventDefault()
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      this.scrollers.forEach((scroller) => scroller.scrollTo({ top: 0, behavior: "smooth" }))
     }
   }
   controller.targets = ["scrollitem", "launcher"]
@@ -360,8 +363,18 @@ Stimulus.application.register("railsui-smooth", class extends Stimulus.Controlle
   }
 });
 
-// railsui-toggle (empty placeholder - full version available as railsui-toggle-external from railsui-stimulus)
-Stimulus.application.register("railsui-toggle", class extends Stimulus.Controller {});
+// railsui-toggle (the version from railsui-stimulus is available as railsui-toggle-external)
+(function() {
+  const controller = class extends Stimulus.Controller {
+    toggle(event) {
+      this.toggleableTargets.forEach((target) => target.classList.toggle("hidden"))
+      const hidden = this.toggleableTargets.every((target) => target.classList.contains("hidden"))
+      event.currentTarget.setAttribute("aria-expanded", String(!hidden))
+    }
+  }
+  controller.targets = ["toggleable"]
+  Stimulus.application.register("railsui-toggle", controller)
+})();
 
 // railsui-dialog
 (function() {

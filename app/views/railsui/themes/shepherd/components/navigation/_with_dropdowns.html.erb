@@ -30,7 +30,7 @@
           <nav role="primary navigation" class="flex-1">
             <ul class="md:flex items-center md:space-y-0 space-y-4">
               <li class="flex-1 md:flex items-center">
-                <%= nav_link_to "Nav link" , "#", class: "rui-nav-link", data: { controller: "prevent", action: "click->prevent#prevent" } %>
+                <%= nav_link_to "Nav link" , "#", class: "rui-nav-link", data: { controller: "railsui-prevent", action: "click->railsui-prevent#prevent" } %>
 
                 <div data-controller="railsui-dropdown" class="relative inline-block">
                   <button type="button" data-action="click->railsui-dropdown#toggle click@window->railsui-dropdown#hide" class="rui-nav-link flex items-center justify-center">
@@ -285,9 +285,9 @@
               <!-- Notifications end -->
 
               <li>
-                <div data-controller="dropdown" class="md:flex relative">
-                  <button data-action="click->dropdown#toggle click@window->dropdown#hide"
-                    data-dropdown-target="trigger" class="rounded-full md:w-10 md:h-10 size-12 border-zinc-300 border flex items-center justify-center focus:border-zinc-400
+                <div data-controller="railsui-dropdown" class="md:flex relative">
+                  <button data-action="click->railsui-dropdown#toggle click@window->railsui-dropdown#hide"
+                    data-railsui-dropdown-target="trigger" class="rounded-full md:w-10 md:h-10 size-12 border-zinc-300 border flex items-center justify-center focus:border-zinc-400
                     focus:ring-4 focus:ring-zinc-200/80 hover:border-zinc-300/90 dark:border-zinc-600 dark:focus:ring-zinc-700
                     dark:focus:border-zinc-300/90">
                       <%= image_tag demo_avatar_url(id: rand(1..100).to_s, variant: ["men","women"].sample), alt: "Shepherd user", class: "md:w-10 md:h-10 size-12 rounded-full flex-shrink-0 select-none pointer-events-none" %>
@@ -451,9 +451,9 @@
               <!-- Notifications end -->
 
               <li>
-                <div data-controller="dropdown" class="md:flex relative">
-                  <button data-action="click->dropdown#toggle click@window->dropdown#hide"
-                    data-dropdown-target="trigger" class="rounded-full md:w-10 md:h-10 size-12 border-zinc-300 border flex items-center justify-center focus:border-zinc-400
+                <div data-controller="railsui-dropdown" class="md:flex relative">
+                  <button data-action="click->railsui-dropdown#toggle click@window->railsui-dropdown#hide"
+                    data-railsui-dropdown-target="trigger" class="rounded-full md:w-10 md:h-10 size-12 border-zinc-300 border flex items-center justify-center focus:border-zinc-400
                     focus:ring-4 focus:ring-zinc-200/80 hover:border-zinc-300/90 dark:border-zinc-600 dark:focus:ring-zinc-700
                     dark:focus:border-zinc-300/90">
                       <img alt="Shepherd user" class="md:w-10 md:h-10 size-12 rounded-full flex-shrink-0 select-none pointer-events-none" src="https://randomuser.me/api/portraits/women/81.jpg" />

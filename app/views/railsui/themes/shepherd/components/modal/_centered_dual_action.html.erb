@@ -113,7 +113,7 @@
 
 <% content_for :erb, flush: true do %>
 <div data-controller="railsui-modal">
-  <%%= button_tag "Open centered dual action modal", "#", class: "btn btn-primary", data: { action: "click->modal#open:prevent" } %>
+  <%%= button_tag "Open centered dual action modal", "#", class: "btn btn-primary", data: { action: "click->railsui-modal#open:prevent" } %>
 
   <div
     aria-labelledby="dual-action-modal-title"

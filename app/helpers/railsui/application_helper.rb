@@ -224,6 +224,29 @@ module Railsui
       content_tag :div, label, class: "#{variant_class} rounded-full px-2 py-1 text-xs font-semibold inline-flex my-0"
     end
 
+    # The docs run outside of the app, so the controllers of the theme that its
+    # page uses are sent along. Returns the source of each, by controller name.
+    def theme_controller_sources(theme: Railsui.config.theme, page: view_flow.get(:layout))
+      return {} if theme.blank?
+
+      used = page.to_s.scan(/data-controller="([^"]+)"/).flatten.flat_map(&:split)
+      path = "lib/generators/railsui/install/templates/themes/#{theme}/javascript/controllers/railsui/*_controller.js"
+
+      Dir[Railsui::Engine.root.join(path)].sort.filter_map { |file|
+        name = File.basename(file, "_controller.js").dasherize
+        [name, File.read(file)] if used.include?(name)
+      }.to_h
+    end
+
+    def docs_importmap(theme = Railsui.config.theme)
+      setup = Class.new { include Railsui::ThemeSetup }.new
+
+      setup.importmap_theme_dependencies(theme).merge(
+        "@hotwired/stimulus" => "https://unpkg.com/@hotwired/stimulus@3.2.2/dist/stimulus.js",
+        "tippy.js" => "https://unpkg.com/tippy.js@6.3.7/dist/tippy.esm.js"
+      )
+    end
+
     def input_classes
       "rounded-md px-4 py-2 border border-neutral-300/80 bg-white focus:border-neutral-500/80 focus:ring-4 focus:ring-neutral-100/80 focus:shadow-none focus:outline-hidden dark:bg-neutral-800 dark:border-neutral-700/80 dark:focus:border-neutral-500 placeholder-neutral-500/60 dark:focus:ring-neutral-500/40 dark:placeholder:text-neutral-300/60 font-normal antialiased font-sans w-full dark:text-neutral-50 text-neutral-800"
     end

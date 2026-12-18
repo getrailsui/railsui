@@ -41,6 +41,23 @@ class TestEngine < Minitest::Test
     assert_equal "https://randomuser.me/api/portraits/men/22.jpg", helpers.demo_avatar_url
   end
 
+  def test_settings_that_fail_validation_give_a_message
+    require_dependency "railsui/configurations_controller"
+    controller = Railsui::ConfigurationsController.new
+    redirect = nil
+    controller.define_singleton_method(:configuration_params) { { support_email: "not-an-email" } }
+    controller.define_singleton_method(:root_path) { |*| "/railsui" }
+    controller.define_singleton_method(:redirect_to) { |path, **options| redirect = [path, options] }
+    original = Railsui::Configuration.method(:update)
+    Railsui::Configuration.define_singleton_method(:update) { |*| raise ArgumentError, "Invalid email" }
+
+    controller.create
+
+    assert_equal ["/railsui", { alert: "Invalid email" }], redirect
+  ensure
+    Railsui::Configuration.define_singleton_method(:update, original) if original
+  end
+
   private
 
   def action_exists?(controller, action)

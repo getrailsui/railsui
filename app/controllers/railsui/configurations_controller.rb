@@ -13,6 +13,8 @@ module Railsui
 
       build_mode_msg = config_params[:build_mode] ? " (#{config_params[:build_mode]} mode)" : ""
       redirect_to root_path(update: true), notice: "✅ App configuration updated successfully#{build_mode_msg}"
+    rescue ArgumentError => e
+      redirect_to root_path, alert: e.message
     end
 
     private

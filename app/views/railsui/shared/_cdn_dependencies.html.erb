@@ -21,12 +21,7 @@
 
 <!-- Import map for ES modules (required for railsui-stimulus package) -->
 <script type="importmap">
-{
-  "imports": {
-    "@hotwired/stimulus": "https://unpkg.com/@hotwired/stimulus@3.2.2/dist/stimulus.js",
-    "tippy.js": "https://unpkg.com/tippy.js@6.3.7/dist/tippy.esm.js"
-  }
-}
+<%= raw json_escape({ imports: docs_importmap }.to_json) %>
 </script>
 
 <!-- Core Dependencies -->
@@ -144,8 +139,22 @@
       Application: StimulusApplication
     }
 
-    const { useTransition, useClickOutside } = window.StimulusUse || {}
+    // Without the semicolon the first controller below is read as part of this line and never runs
+    const { useTransition, useClickOutside } = window.StimulusUse || {};
 
     <%= render partial: "railsui/shared/inline_controllers" %>;
   })()
+</script>
+
+<!-- Controllers of the theme that the demos on this page use -->
+<script type="application/json" id="railsui-theme-controllers"><%= raw json_escape(theme_controller_sources.to_json) %></script>
+<script type="module">
+  const sources = JSON.parse(document.getElementById("railsui-theme-controllers").textContent)
+
+  for (const [name, source] of Object.entries(sources)) {
+    const url = URL.createObjectURL(new Blob([source], { type: "text/javascript" }))
+    import(url)
+      .then((module) => Stimulus.application.register(name, module.default))
+      .catch((error) => console.warn(`Rails UI could not load the ${name} controller`, error))
+  }
 </script>
