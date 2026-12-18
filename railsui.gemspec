@@ -22,7 +22,7 @@ Gem::Specification.new do |spec|
 
   spec.required_ruby_version = '>= 3.1.0'
   spec.require_paths = ["lib"]
-  spec.license = "Unlicense" # https://choosealicense.com/no-permission/
+  spec.license = "MIT"
 
   spec.add_dependency 'rails', '>= 7.0'
   spec.add_dependency 'psych'
