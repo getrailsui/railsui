@@ -5,6 +5,8 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-18
+
 ### Added
 
 - Instructions for coding agents such as Claude Code and Cursor. The installer adds
