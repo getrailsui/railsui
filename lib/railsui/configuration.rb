@@ -85,8 +85,6 @@ module Railsui
       # Change the Rails UI config to the latest version
       Railsui.config = self
 
-      sleep 1
-
       # Only build CSS if not explicitly skipped and CSS file exists
       if !skip_build && should_build_css? && File.exist?(Rails.root.join("app/assets/tailwind/application.css"))
         begin
@@ -103,7 +101,8 @@ module Railsui
         config = load!
         config.assign_attributes(params)
         config.pages = Railsui::Pages.theme_pages.keys
-        config.save
+        # The update generator builds the CSS once the files of the theme are in place
+        config.save(skip_build: true)
 
         Railsui.run_command "rails g railsui:update"
       rescue => e

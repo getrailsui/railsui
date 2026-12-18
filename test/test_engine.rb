@@ -13,4 +13,32 @@ class TestEngine < Minitest::Test
     assert_includes helpers, Railsui::ThemeHelper
     assert_includes helpers, Railsui::MetaTagsHelper
   end
+
+  def test_every_route_leads_to_an_action
+    missing = Railsui::Engine.routes.routes.filter_map do |route|
+      controller, action = route.defaults.values_at(:controller, :action)
+      next if controller.nil? || action_exists?(controller, action)
+
+      "#{controller}##{action}"
+    end
+
+    assert_empty missing
+  end
+
+  # Tailwind 4 has no opacity utilities, so these colors would show at full strength
+  def test_docs_and_layouts_do_not_rely_on_tailwind_3
+    views = Dir[Railsui::Engine.root.join("app/views/**/*.erb")]
+
+    assert_empty views.select { |view| File.read(view).match?(/cdn\.tailwindcss\.com|@tailwindcss\/browser/) }
+    assert_empty views.select { |view| File.read(view).match?(/(?<!:)\b(bg|ring)-[a-z]+(-\d+)? (bg|ring)-opacity-\d+/) }
+  end
+
+  private
+
+  def action_exists?(controller, action)
+    klass = "#{controller.camelize}Controller".safe_constantize
+    return false if klass.nil?
+
+    klass.action_methods.include?(action) || Railsui::Engine.root.join("app/views/#{controller}/#{action}.html.erb").exist?
+  end
 end
