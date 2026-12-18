@@ -26,7 +26,19 @@ class TestFormBuilder < Minitest::Test
 
     assert_nil html.at_css("div")
     assert html.at_css("input.form-input-switch")
-    assert_nil html.at_css("input")["wrapper"]
+    assert_nil html.at_css("input.form-input-switch")["wrapper"]
+  end
+
+  def test_switch_field_sends_a_value_when_it_is_off
+    inputs = fragment(@form.switch_field(:dark_mode)).css("input[name='user[dark_mode]']")
+
+    assert_equal [["hidden", "0"], ["checkbox", "1"]], inputs.map { |input| [input["type"], input["value"]] }
+  end
+
+  def test_switch_field_without_the_hidden_field
+    html = fragment(@form.switch_field(:dark_mode, include_hidden: false))
+
+    assert_empty html.css("input[type=hidden]")
   end
 
   def test_switch_field_passes_options_to_the_wrapper

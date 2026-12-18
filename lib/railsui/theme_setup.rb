@@ -737,6 +737,8 @@ module Railsui
     def copy_railsui_routes
       routes_file = "#{Rails.root}/config/routes.rb"
       route_content = File.read(routes_file)
+      # Rails doesn't boot with the engine mounted twice, so installing again must not add it
+      return if route_content.match?(/^\s*mount Railsui::Engine/)
 
       content = <<-RUBY
   if Rails.env.development?

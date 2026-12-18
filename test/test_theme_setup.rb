@@ -40,6 +40,21 @@ class TestThemeSetup < Minitest::Test
     assert_equal "bun", @setup.detect_js_bundler
   end
 
+  def test_mounts_the_engine_once
+    routes = Rails.root.join("config/routes.rb")
+    FileUtils.mkdir_p(routes.dirname)
+    routes.write("Rails.application.routes.draw do\nend\n")
+    @setup.define_singleton_method(:insert_into_file) do |file, text, after:, **|
+      File.write(file, File.read(file).sub(after) { after + text })
+    end
+    2.times { @setup.copy_railsui_routes }
+
+    assert_equal 1, routes.read.scan("mount Railsui::Engine").size
+    assert_equal 1, routes.read.scan("root action:").size
+  ensure
+    FileUtils.rm_f(routes)
+  end
+
   def test_unreadable_agent_instructions_do_not_stop_an_update
     FileUtils.mkdir_p(Rails.root.join("AGENTS.md"))
     @setup.define_singleton_method(:say) { |text = "", *| puts text }
