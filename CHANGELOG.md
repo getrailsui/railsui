@@ -1,0 +1,45 @@
+# Changelog
+
+Notes start at 3.5.0. For older versions, see the
+[releases](https://github.com/getrailsui/railsui/releases).
+
+## [Unreleased]
+
+### Changed
+
+- The gem is now under the MIT License. Earlier versions keep the license they
+  shipped with.
+- Switching themes takes about half the time, because the CSS is built once.
+- New importmap installs load `railsui-stimulus` as one file instead of 30. Pins
+  already in `config/importmap.rb` are not changed. To get the single file, set
+  the pin to
+  `https://unpkg.com/railsui-stimulus@1.2.0/dist/railsui-stimulus.module.js`.
+- The settings, pages and routes screens no longer load Tailwind compilers in the
+  browser.
+- Smaller theme images. The packaged gem goes from 26 MB to 20 MB.
+- Requires Ruby 3.1 or newer, which the code already needed.
+- Updated gem, npm and CDN dependencies, including Rails 8.1 and Tailwind 4.3 in
+  development.
+
+### Fixed
+
+- Apps with an `ActionController::API` controller could crash on boot.
+- The installer detects Bun's text lockfile (`bun.lock`) and builds with the
+  app's package manager.
+- Docs controls that did nothing: the mobile menu, the scroll to top button, the
+  launcher's Pages link, and demos that use a theme's own controllers.
+- Snippets in the docs use the real controller names, such as
+  `railsui-modal#open`.
+- Docs pages that a theme does not have redirect with a message instead of
+  crashing.
+- An invalid support email in the settings form shows a message instead of
+  crashing.
+- Menus on shepherd's About and Bookings pages close when you click outside them.
+- corgie no longer loads highlight.js and sanitize-html as about 260 files.
+- Random demo avatars sometimes pointed to a photo that does not exist.
+
+### Updating
+
+Theme pages are copied into your app, so they only change when you run
+`rails generate railsui:update`. Commit first: it replaces the theme files,
+including colors you changed, and deletes files you added to `app/views/rui`.
