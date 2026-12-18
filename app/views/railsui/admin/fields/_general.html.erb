@@ -4,7 +4,7 @@
   <div class="grid grid-cols-1 gap-6 mb-6 md:grid-cols-2">
     <div>
       <%= f.label :application_name, class: label_classes %>
-      <%= f.text_field :application_name, class: "#{input_classes} w-full", placeholder: "Rails UI" %>
+      <%= f.text_field :application_name, required: true, class: "#{input_classes} w-full", placeholder: "Rails UI" %>
       <div class="mt-2 opacity-75 prose-sm prose-neutral dark:prose-invert">
         <p>Only used for presentational purposes.</p>
       </div>
@@ -12,7 +12,7 @@
 
     <div>
       <%= f.label :support_email, class: label_classes %>
-      <%= f.text_field :support_email, class: "#{input_classes} w-full", placeholder: "support@example.com" %>
+      <%= f.email_field :support_email, required: true, class: "#{input_classes} w-full", placeholder: "support@example.com" %>
       <div class="mt-2 opacity-75 prose-sm prose-neutral dark:prose-invert">
         <p>Used in mailers and pages.</p>
       </div>

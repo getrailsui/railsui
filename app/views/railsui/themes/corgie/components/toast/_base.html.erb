@@ -2,7 +2,7 @@
 <%= render layout: example, locals: { heading: "Simple", section: "Toast" } do %>
 
 <div class="relative bg-neutral-100 border-neutral-200 border rounded-lg p-10 w-full min-h-[280px] dark:bg-neutral-900 dark:border-neutral-700 overflow-hidden">
-  <div aria-live="assertive" class="pointer-events-none absolute flex items-center justify-end px-4 py-6 sm:p-6 top-0 right-0 left-0 w-full animate-toast-from-right" data-controller="toast">
+  <div aria-live="assertive" class="pointer-events-none absolute flex items-center justify-end px-4 py-6 sm:p-6 top-0 right-0 left-0 w-full animate-toast-from-right" data-controller="railsui-toast">
     <div class="pointer-events-auto w-full max-w-sm overflow-hidden rounded-md bg-white shadow-lg ring-1 ring-black/10 dark:bg-neutral-950 dark:border dark:border-neutral-700/80">
       <div class="p-4">
         <div class="flex items-start">
@@ -15,7 +15,7 @@
           </div>
           <div class="ml-4 flex shrink-0">
             <button type="button" class="inline-flex rounded-sm bg-white text-neutral-400 hover:text-neutral-500 focus:outline-hidden focus:ring-2 focus:ring-neutral-50 dark:bg-transparent dark:focus:ring-neutral-500 dark:hover:text-neutral-100
-            dark:focus:text-neutral-100" data-action="click->toast#hide">
+            dark:focus:text-neutral-100" data-action="click->railsui-toast#hide">
               <span class="sr-only">Close</span>
               <%= icon "x-mark", class: "size-5 pointer-events-none" %>
             </button>

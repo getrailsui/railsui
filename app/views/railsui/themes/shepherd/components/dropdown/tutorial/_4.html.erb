@@ -11,7 +11,7 @@
 
 <% content_for :html, flush: true do %>
 <div data-controller="railsui-dropdown">
-  <button data-action="click->railsui-dropdown#toggle click@window->dropdown#hide">Dropdown</button>
+  <button data-action="click->railsui-dropdown#toggle click@window->railsui-dropdown#hide">Dropdown</button>
   <div
     class="hidden"
     data-railsui-dropdown-target="menu"
