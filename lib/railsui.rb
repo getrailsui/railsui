@@ -15,6 +15,7 @@ module Railsui
   autoload :ThemeHelper, "railsui/theme_helper"
   autoload :MetaTagsHelper, "railsui/meta_tags_helper"
   autoload :ThemeSetup, "railsui/theme_setup"
+  autoload :AgentGuide, "railsui/agent_guide"
   autoload :FormBuilder, "railsui/form_builder"
 
   mattr_accessor :config

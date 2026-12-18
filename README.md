@@ -252,6 +252,21 @@ bundle add railsui_charts
 rails generate railsui_charts:install
 ```
 
+## Coding agents
+
+The installer adds a section to your app's `AGENTS.md` that tells agents such as
+Claude Code and Cursor how to build screens with your app kit. It lists the classes
+your kit has, and changes when you switch kits. `CLAUDE.md` imports it.
+
+Run this to add it to an existing app, or to refresh it:
+
+```bash
+rails g railsui:agents
+```
+
+Only the part between the `railsui` markers is replaced. Install with `--no-agents`
+to leave it out.
+
 ## Updates
 
 Run `bundle update railsui` from within your project and it should fetch the most recent version of the gem/engine directly from GitHub.
