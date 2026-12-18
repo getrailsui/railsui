@@ -1,14 +1,68 @@
 #!/usr/bin/env bash
+# Cut a release:  bin/release X.Y.Z
+#
+# Publishes to RubyGems, then creates the GitHub Release.
+# The notes come from the [Unreleased] section of CHANGELOG.md. If a run is
+# interrupted, run it again with the same version.
+set -euo pipefail
 
-VERSION=$1
+VERSION=${1:-}
+TAG="v$VERSION"
+fail() { echo "$1" >&2; exit 1; }
 
-printf "module Railsui\n  VERSION = \"$VERSION\"\nend\n" > ./lib/railsui/version.rb
-bundle
-git add Gemfile.lock lib/railsui/version.rb
-git commit -m "Bump version for $VERSION"
-git push
-git tag v$VERSION
-git push --tags
-gem build railsui.gemspec
-gem push "railsui-$VERSION.gem" --host https://rubygems.org
-rm "railsui-$VERSION.gem"
+published() {
+  curl -fsS -o /dev/null "https://rubygems.org/api/v2/rubygems/railsui/versions/$VERSION.json" 2>/dev/null
+}
+
+[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "Usage: bin/release X.Y.Z"
+[ -z "$(git status --porcelain)" ] || fail "Working tree is not clean. Commit or stash first."
+[ "$(git branch --show-current)" = "main" ] || fail "Releases must be cut from main."
+git fetch -q origin main --tags
+[ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] || fail "main must match origin/main. Pull or push first."
+gh auth status >/dev/null 2>&1 || fail "Not logged in to GitHub. Run: gh auth login"
+! gh release view "$TAG" >/dev/null 2>&1 || fail "$TAG is already released."
+
+# The section for this version, or [Unreleased] when it has not been promoted yet
+notes() {
+  awk -v heading="## [$1]" 'index($0, "## [") == 1 { show = index($0, heading) == 1; next } show' CHANGELOG.md
+}
+NOTES=$(notes "$VERSION")
+PROMOTED=true
+if [ -z "$NOTES" ]; then
+  NOTES=$(notes Unreleased)
+  PROMOTED=false
+fi
+[ -n "${NOTES//[[:space:]]/}" ] || fail "CHANGELOG.md has no notes under [Unreleased]."
+
+echo "==> Rails UI $VERSION"
+printf '%s\n' "$NOTES"
+if [ "${RELEASE_YES:-}" != "1" ]; then
+  read -r -p "Release this? [y/N] " reply
+  [[ "$reply" =~ ^[yY] ]] || fail "Stopped."
+fi
+
+echo "==> Tests"
+bundle exec rake test
+
+if [ "$PROMOTED" = false ]; then
+  echo "==> Version and changelog"
+  NEW_VERSION="$VERSION" ruby -i -pe '$_.sub!(/^## \[Unreleased\]$/, "## [Unreleased]\n\n## [#{ENV.fetch("NEW_VERSION")}] - #{Time.now.strftime("%F")}")' CHANGELOG.md
+  printf 'module Railsui\n  VERSION = "%s"\nend\n' "$VERSION" > lib/railsui/version.rb
+  bundle install --quiet
+  git add CHANGELOG.md Gemfile.lock lib/railsui/version.rb
+  git commit -qm "Bump version for $VERSION"
+  git push origin main
+fi
+
+echo "==> RubyGems"
+if published; then
+  echo "    railsui $VERSION is already published; skipping"
+else
+  gem build railsui.gemspec
+  trap 'rm -f "railsui-$VERSION.gem"' EXIT
+  gem push "railsui-$VERSION.gem" --host https://rubygems.org
+fi
+
+echo "==> GitHub Release"
+gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "Rails UI $VERSION" --notes "$NOTES"
+echo "==> Released $VERSION"
