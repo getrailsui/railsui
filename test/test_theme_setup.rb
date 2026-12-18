@@ -39,4 +39,49 @@ class TestThemeSetup < Minitest::Test
 
     assert_equal "bun", @setup.detect_js_bundler
   end
+
+  def test_asks_for_a_flag_when_nobody_can_answer
+    output, status = run_setup_check({}, input: "")
+
+    assert_equal 1, status
+    assert_includes output, "RAILSUI_SKIP_WARNINGS=1"
+  end
+
+  def test_continues_after_a_yes
+    _, status = run_setup_check({}, input: "y\n")
+
+    assert_nil status
+  end
+
+  def test_build_mode_works_next_to_an_importmap
+    importmap = Rails.root.join("config/importmap.rb")
+    FileUtils.mkdir_p(importmap.dirname)
+    FileUtils.touch(importmap)
+    FileUtils.touch(Rails.root.join("bun.lock"))
+    output, status = run_setup_check({build: true}, input: "y\n")
+
+    assert_nil status
+    assert_includes output, "Both importmap.rb and JS bundler detected"
+  ensure
+    FileUtils.rm_f(importmap)
+  end
+
+  private
+
+  # Returns what was printed, and the exit status if it stopped
+  def run_setup_check(options, input:)
+    status = nil
+    @setup.define_singleton_method(:options) { options }
+    @setup.define_singleton_method(:say) { |text = "", *| puts text }
+    original = $stdin
+    $stdin = StringIO.new(input)
+    output, = capture_io do
+      @setup.detect_and_warn_about_setup
+    rescue SystemExit => e
+      status = e.status
+    end
+    [output, status]
+  ensure
+    $stdin = original
+  end
 end

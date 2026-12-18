@@ -620,7 +620,7 @@ module Railsui
       end
 
       # Inform about coexisting importmap when using build mode
-      if options[:build] && has_importmap && bundler != "importmap"
+      if options[:build] && has_importmap && detect_js_bundler != "importmap"
         warnings << "ℹ️  Both importmap.rb and JS bundler detected"
         recommendations << "Rails UI will install packages for the bundler and migrate imports"
         recommendations << "It's recommended to use the bundler format rather than mixing both"
@@ -657,8 +657,15 @@ module Railsui
 
         unless ENV['RAILSUI_SKIP_WARNINGS']
           print "Continue with installation? (y/n): "
-          response = STDIN.gets.chomp.downcase
-          unless response == 'y'
+          response = $stdin.gets
+          # Nobody can answer in CI or when a coding agent runs this
+          if response.nil?
+            say ""
+            say "This needs an answer, but there is no terminal to ask in.", :red
+            say "If the recommendations above are fine, run it again with RAILSUI_SKIP_WARNINGS=1", :cyan
+            exit(1)
+          end
+          unless response.strip.downcase == 'y'
             say "Installation cancelled", :red
             exit
           end

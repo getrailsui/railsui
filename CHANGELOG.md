@@ -12,6 +12,12 @@ Notes start at 3.5.0. For older versions, see the
   installed app kit, and has `CLAUDE.md` import it. Existing apps can run
   `rails g railsui:agents`. Install with `--no-agents` to leave it out.
 
+### Fixed
+
+- The installer crashed when its question could not be answered, such as in CI or
+  when run by a coding agent. It now explains how to continue.
+- Installing with `--build` crashed in apps that also have `config/importmap.rb`.
+
 ## [3.5.0] - 2026-12-18
 
 ### Changed
