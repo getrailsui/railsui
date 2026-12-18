@@ -5,6 +5,8 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-18
+
 ### Changed
 
 - The gem is now under the MIT License. Earlier versions keep the license they
