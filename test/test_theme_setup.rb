@@ -51,6 +51,13 @@ class TestThemeSetup < Minitest::Test
 
     assert_equal 1, routes.read.scan("mount Railsui::Engine").size
     assert_equal 1, routes.read.scan("root action:").size
+
+    # A missing root still comes back
+    routes.write(routes.read.sub(/^\s*root action:.*\n/, ""))
+    @setup.copy_railsui_routes
+
+    assert_equal 1, routes.read.scan("mount Railsui::Engine").size
+    assert_equal 1, routes.read.scan("root action:").size
   ensure
     FileUtils.rm_f(routes)
   end
