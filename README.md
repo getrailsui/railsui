@@ -12,6 +12,7 @@ The product UI system for Rails SaaS builders. Complete app kits and the Rails-n
 - [Extended documentation](https://railsui.com/docs)
 - [FAQs](#frequently-asked-questions)
 - [Discussions](https://github.com/getrailsui/railsui/discussions)
+- [Contributing](CONTRIBUTING.md)
 - [Updates](https://railsui.com/blog)
 - [Website](https://railsui.com)
 - [Follow on X](https://x.com/railsui_)
