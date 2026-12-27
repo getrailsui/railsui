@@ -5,6 +5,8 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+## [3.7.0] - 2026-12-26
+
 ### Changed
 
 - New installs use `railsui-stimulus` 1.3.0. Its dropdowns, modals, tabs, tooltips
