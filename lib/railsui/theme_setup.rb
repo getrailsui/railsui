@@ -380,7 +380,7 @@ module Railsui
       base_pins = {
         # One file that includes tippy.js and flatpickr. The importmap build is 30 files,
         # and one failed request stops all JavaScript on the page.
-        "railsui-stimulus" => "https://unpkg.com/railsui-stimulus@1.2.0/dist/railsui-stimulus.module.js",
+        "railsui-stimulus" => "https://unpkg.com/railsui-stimulus@1.3.0/dist/railsui-stimulus.module.js",
         "tippy.js" => "https://esm.sh/tippy.js@6.3.7",
         "@popperjs/core" => "https://esm.sh/@popperjs/core@2.11.8",
         "stimulus-use" => "https://esm.sh/stimulus-use@0.53.1",
