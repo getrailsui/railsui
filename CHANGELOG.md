@@ -5,6 +5,17 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+### Changed
+
+- New installs use `railsui-stimulus` 1.3.0. Its dropdowns, modals, tabs, tooltips
+  and comboboxes work from the keyboard and with screen readers, and modals no
+  longer need Tailwind to generate `bg-black/80` for their backdrop. Installs that
+  use a JavaScript bundler already get 1.3.0 from npm. Importmap pins already in
+  `config/importmap.rb` are not changed. To upgrade, set the pin to
+  `https://unpkg.com/railsui-stimulus@1.3.0/dist/railsui-stimulus.module.js`.
+  Two behaviours changed: the date range picker's `input` target now receives
+  dates as `2026-12-26,2027-01-02`, and select all skips disabled checkboxes.
+
 ## [3.6.0] - 2026-12-18
 
 ### Added
