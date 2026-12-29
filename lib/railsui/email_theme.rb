@@ -9,7 +9,10 @@ module Railsui
   class EmailTheme
     PATH = "config/railsui/email.yml".freeze
 
+    STYLES = %w[card flush banner].freeze
+
     DEFAULTS = {
+      style: "card",
       font_family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
       heading_font_family: nil,
       mono_font_family: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
@@ -45,7 +48,7 @@ module Railsui
         muted: "#a1a1aa",
         link: "#a5b4fc",
         subtle: "#27272a",
-        primary: "#6366f1",
+        primary: "#5b57ee",
         primary_text: "#ffffff",
         secondary: "#27272a",
         secondary_text: "#fafafa",
@@ -123,13 +126,44 @@ module Railsui
       settings[:width].to_i
     end
 
+    # card: content in a bordered card on a tinted page (the default)
+    # flush: no card, content straight on the page, like a personal note
+    # banner: a card whose top is a band of the primary colour holding the logo
+    def style
+      value = settings[:style].to_s
+      STYLES.include?(value) ? value : "card"
+    end
+
+    def card?
+      style == "card"
+    end
+
+    def flush?
+      style == "flush"
+    end
+
+    def banner?
+      style == "banner"
+    end
+
+    # The page colour behind everything. A flush email has no card, so the
+    # page takes the card's colour.
+    def page(scheme)
+      color(scheme, flush? ? :card : :background, nil)
+    end
+
     # The width left for content inside the card
     def content_width
-      width - (card_padding * 2) - 2 # the card's 1px border on each side
+      width - (card_padding_x * 2) - (flush? ? 0 : 2) # the card's 1px border on each side
     end
 
     def card_padding
       32
+    end
+
+    # Side padding of the content. Flush content lines up with the logo.
+    def card_padding_x
+      flush? ? 8 : 32
     end
 
     def radius

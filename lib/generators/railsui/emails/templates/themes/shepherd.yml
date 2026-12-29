@@ -11,6 +11,12 @@ heading_font_family: "Lexend, -apple-system, BlinkMacSystemFont, 'Segoe UI', Rob
 mono_font_family: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 web_font_url: "https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&display=swap"
 
+# How the email is framed:
+#   card    content in a bordered card on a tinted page
+#   flush   no card; content sits straight on the page, like a personal note
+#   banner  a card whose top is a band of the primary colour holding the logo
+style: banner
+
 width: 600          # the email's width in pixels on large screens
 radius: 16          # corner radius of the card, in pixels
 button_radius: 999    # corner radius of buttons, in pixels
@@ -58,7 +64,7 @@ dark:
   muted: "#a1a1aa"
   link: "#fda4af"
   subtle: "#27272a"
-  primary: "#f43f5e"
+  primary: "#e11d48"
   primary_text: "#ffffff"
   secondary: "#27272a"
   secondary_text: "#fafafa"

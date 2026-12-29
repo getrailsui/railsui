@@ -15,6 +15,10 @@ Notes start at 3.5.0. For older versions, see the
   email has a preheader, and buttons are fully clickable in Outlook.
 - `config/railsui/email.yml` sets the emails' colours for light and dark mode,
   fonts, corner radius, logo and footer. The installer fills it in from the theme.
+  Its `style` setting frames every email one of three ways: `card` (a bordered
+  card on a tinted page), `flush` (no card, like a personal note) or `banner` (a
+  band of the brand colour behind the logo). Hound uses card, Shepherd banner
+  and Corgie flush.
 - `email_*` helpers for building your own emails, available in every mailer:
   headings, text, buttons, callouts, one-time codes, label and value rows, line
   items with totals, columns, stats, lists, a usage bar, quotes, images, dividers

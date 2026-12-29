@@ -345,17 +345,19 @@ module Railsui
 
     # The logo from email.yml, with its dark version swapped in for dark mode.
     # Falls back to the app's name when there is no logo or no absolute URL for it.
-    def email_logo
+    # The logo, or the app's name when there's no logo URL. On the banner style
+    # it sits on the primary colour, so the dark-mode logo is used if there is one.
+    def email_logo(banner: false)
       logo = email_theme.logo
       name = email_theme.company[:name].presence || Railsui.config.application_name
       light = email_asset_url(logo[:url])
       dark = email_asset_url(logo[:dark_url])
       margin = { "center" => "0 auto", "right" => "0 0 0 auto" }.fetch(logo[:align].to_s, "0")
 
-      unless light
-        return content_tag(:span, name, class: "rui-email-logo-text",
+      unless light || (banner && dark)
+        return content_tag(:span, name, class: banner ? "rui-email-logo-banner" : "rui-email-logo-text",
           style: css("font-family" => email_theme.heading_font, "font-size" => "18px", "line-height" => "24px",
-            "font-weight" => "700", "color" => email_theme.light(:heading)))
+            "font-weight" => "700", "color" => email_theme.light(banner ? :primary_text : :heading)))
       end
 
       img = ->(src, klass) {
@@ -363,6 +365,7 @@ module Railsui
           style: css("display" => "block", "margin" => margin, "width" => "#{logo[:width]}px", "height" => "auto",
             "border" => "0", "outline" => "none", "text-decoration" => "none"))
       }
+      return img.call(dark || light, nil) if banner
       return img.call(light, nil) unless dark
 
       safe_join([

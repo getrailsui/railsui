@@ -11,6 +11,12 @@ heading_font_family:
 mono_font_family: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
 web_font_url: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
 
+# How the email is framed:
+#   card    content in a bordered card on a tinted page
+#   flush   no card; content sits straight on the page, like a personal note
+#   banner  a card whose top is a band of the primary colour holding the logo
+style: card
+
 width: 600          # the email's width in pixels on large screens
 radius: 12          # corner radius of the card, in pixels
 button_radius: 8    # corner radius of buttons, in pixels
@@ -58,7 +64,7 @@ dark:
   muted: "#94a3b8"
   link: "#a5b4fc"
   subtle: "#1e293b"
-  primary: "#6366f1"
+  primary: "#5b57ee"
   primary_text: "#ffffff"
   secondary: "#1e293b"
   secondary_text: "#fafafa"

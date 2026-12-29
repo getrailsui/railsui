@@ -103,6 +103,57 @@ class TestEmail < Minitest::Test
     assert_includes Nokogiri::HTML(html).at_css(".rui-email-logo-text").text, Railsui.config.application_name
   end
 
+  def write_style(style)
+    FileUtils.mkdir_p(Rails.root.join("config/railsui"))
+    File.write(Rails.root.join(Railsui::EmailTheme::PATH), "style: #{style}\n")
+    Railsui::EmailTheme.reset!
+    Nokogiri::HTML(RailsuiMailerPreview.new.receipt.html_part.body.decoded)
+  end
+
+  def test_card_style_is_the_default
+    doc = Nokogiri::HTML(RailsuiMailerPreview.new.receipt.html_part.body.decoded)
+
+    assert doc.at_css("table.rui-email-card-table")
+    assert_nil doc.at_css(".rui-email-banner")
+    assert doc.at_css(".rui-email-logo-text")
+  end
+
+  def test_flush_style_drops_the_card
+    doc = write_style("flush")
+    defaults = Railsui::EmailTheme::DEFAULTS[:light]
+
+    assert_nil doc.at_css("table.rui-email-card-table")
+    assert_includes doc.at_css("body")["style"], "background-color:#{defaults[:card]}"
+    assert doc.at_css(".rui-email-footer-rule")
+    assert_equal 600 - 16, Railsui::EmailTheme.current.content_width
+  end
+
+  def test_banner_style_puts_the_logo_on_the_primary_colour
+    doc = write_style("banner")
+    banner = doc.at_css("td.rui-email-banner")
+
+    assert_equal Railsui::EmailTheme::DEFAULTS[:light][:primary], banner["bgcolor"]
+    assert banner.at_css(".rui-email-logo-banner")
+    assert_nil doc.at_css(".rui-email-logo-text"), "the logo only appears once"
+    assert_match(/\.rui-email-banner \{ background-color: #{Railsui::EmailTheme::DEFAULTS[:dark][:primary]}/, doc.to_html)
+  end
+
+  def test_an_unknown_style_falls_back_to_card
+    write_style("glossy")
+
+    assert_equal "card", Railsui::EmailTheme.current.style
+  end
+
+  def test_every_email_renders_in_every_style
+    Railsui::EmailTheme::STYLES.each do |style|
+      write_style(style)
+      EMAILS.each do |name|
+        html = RailsuiMailerPreview.new.public_send(name).html_part.body.decoded
+        assert_operator html.bytesize, :<, GMAIL_CLIP_BYTES, "#{name} in #{style}"
+      end
+    end
+  end
+
   def test_each_theme_ships_valid_email_settings
     Dir[File.join(TEMPLATES, "themes/*.yml")].each do |file|
       data = YAML.safe_load_file(file).deep_symbolize_keys
@@ -112,6 +163,18 @@ class TestEmail < Minitest::Test
         %i[background card heading text muted primary primary_text].each do |key|
           assert_match(/\A#\h{6}\z/, theme.public_send(scheme, key), "#{File.basename(file)} #{scheme}.#{key}")
         end
+      end
+    end
+    # Text on buttons and the banner must meet WCAG AA (4.5:1) in both modes
+    lum = ->(hex) {
+      hex.scan(/\h\h/).map { |c| c.to_i(16) / 255.0 }.map { |v| v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055)**2.4 }
+        .zip([0.2126, 0.7152, 0.0722]).sum { |v, w| v * w }
+    }
+    Dir[File.join(TEMPLATES, "themes/*.yml")].each do |file|
+      theme = Railsui::EmailTheme.new(YAML.safe_load_file(file).deep_symbolize_keys)
+      %i[light dark].each do |scheme|
+        a, b = [lum.(theme.public_send(scheme, :primary)), lum.(theme.public_send(scheme, :primary_text))].sort.reverse
+        assert_operator (a + 0.05) / (b + 0.05), :>=, 4.5, "#{File.basename(file)} #{scheme} primary"
       end
     end
     assert_equal %w[corgie hound shepherd], Dir[File.join(TEMPLATES, "themes/*.yml")].map { |f| File.basename(f, ".yml") }.sort
