@@ -64,7 +64,8 @@
       rules += dark.call(".rui-email-muted", "color" => t.dark(:muted))
       rules += dark.call(".rui-email-link", "color" => t.dark(:link))
       rules += dark.call(%w[.rui-email-row .rui-email-divider], "border-color" => t.dark(:border))
-      rules += dark.call(".rui-email-code", "background-color" => t.dark(:subtle), "color" => t.dark(:heading))
+      rules += dark.call(".rui-email-code", "background-color" => t.dark(:card), "border-color" => t.dark(:border), "color" => t.dark(:heading))
+      rules += dark.call(".rui-email-code-digits", "color" => t.dark(:heading))
       rules += dark.call(".rui-email-button", "background-color" => t.dark(:primary), "border-color" => t.dark(:primary), "color" => t.dark(:primary_text))
       rules += dark.call(".rui-email-button-secondary", "background-color" => t.dark(:secondary), "border-color" => t.dark(:secondary_border), "color" => t.dark(:secondary_text))
       Railsui::EmailHelper::TONES.each do |tone|

@@ -22,7 +22,7 @@
       <tr><td><code>email_link "label", url</code></td><td>A link in the theme's link colour.</td></tr>
       <tr><td><code>email_button "label", url, variant: :primary, align: "left", full_width: false</code></td><td>A button that's fully clickable in Outlook. <code>variant: :secondary</code> for a quieter one.</td></tr>
       <tr><td><code>email_callout "text", tone: :info</code></td><td>A tinted box: <code>:info</code>, <code>:success</code>, <code>:warning</code> or <code>:danger</code>. Takes a block for richer content.</td></tr>
-      <tr><td><code>email_code "482 913"</code></td><td>A one-time code, large and spaced.</td></tr>
+      <tr><td><code>email_code "482 913", note: "Expires in 10 minutes"</code></td><td>A one-time code, large and spaced in a bordered box, with an optional <code>label:</code> above and <code>note:</code> below. It stays one string so copy and paste work.</td></tr>
       <tr><td><code>email_details [["Label", "Value"]]</code></td><td>Label and value rows, such as a booking or a sign-in.</td></tr>
       <tr><td><code>email_line_items items, totals: []</code></td><td>Receipts and invoices. The last total is drawn as the grand total.</td></tr>
       <tr><td><code>email_columns { |row| row.column { } }</code></td><td>Columns that stack on phones, Outlook included.</td></tr>

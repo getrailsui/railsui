@@ -8,7 +8,7 @@
 <%= email_button "variant: :secondary", "#", variant: :secondary %>
 <%= email_callout "email_callout, tone: :info. Also :success, :warning and :danger." %>
 <%= email_callout "tone: :warning", tone: :warning %>
-<%= email_code "482 913" %>
+<%= email_code "482 913", note: "Expires in 10 minutes" %>
 <%= email_details [["email_details", "Label and value pairs"], ["Plan", "Team, yearly"], ["Renews", "March 1, 2027"]] %>
 <%= email_line_items [{ name: "email_line_items", detail: "With a detail line", amount: "$480.00" }, { name: "Extra storage", amount: "$60.00" }], totals: [["Tax", "$0.00"], ["Total", "$540.00"]] %>
 <%= email_heading "email_columns", level: 3 %>

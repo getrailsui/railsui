@@ -153,23 +153,34 @@ module Railsui
       email_spacer(amount)
     end
 
-    # A one-time code, large and spaced so it reads and copies cleanly
-    def email_code(code)
-      cell = content_tag(:td, code,
+    # A one-time code, large and spaced so it reads and copies cleanly. It stays
+    # one string, so copy and paste and phone autofill keep working.
+    # email_code "482 913", note: "Expires in 10 minutes"
+    def email_code(code, label: nil, note: nil)
+      t = email_theme
+      small = ->(text, margin) {
+        content_tag(:div, text, class: "rui-email-muted",
+          style: css("margin" => margin, "font-family" => t.font, "font-size" => "13px", "line-height" => "20px",
+            "color" => t.light(:muted), "letter-spacing" => "0"))
+      }
+      # Letter spacing also trails the last digit, so the left padding evens it out
+      digits = content_tag(:div, code, class: "rui-email-code-digits",
+        style: css("padding-left" => "6px", "font-family" => t.heading_font, "font-size" => "34px", "line-height" => "42px",
+          "font-weight" => "600", "letter-spacing" => "6px", "font-variant-numeric" => "tabular-nums",
+          "color" => t.light(:heading), "white-space" => "nowrap"))
+      box = content_tag(:td, safe_join([(small.(label, "0 0 6px") if label), digits, (small.(note, "6px 0 0") if note)].compact),
         align: "center",
         class: "rui-email-code",
         style: css(
-          "padding" => "18px 24px",
-          "font-family" => email_theme.mono_font,
-          "font-size" => "32px",
-          "line-height" => "40px",
-          "font-weight" => "700",
-          "letter-spacing" => "8px",
-          "color" => email_theme.light(:heading),
-          "background-color" => email_theme.light(:subtle),
-          "border-radius" => "#{[email_theme.radius - 4, 4].max}px"
+          "padding" => "20px 36px",
+          "background-color" => t.light(:card),
+          "border" => "1px solid #{t.light(:border)}",
+          "border-radius" => "#{[t.radius - 2, 6].max}px",
+          "color" => t.light(:heading)
         ))
-      presentation_table(content_tag(:tr, cell), width: "100%", style: "margin:0 0 16px;")
+      inner = presentation_table(content_tag(:tr, box), align: "center", style: "border-collapse:separate;")
+      outer = content_tag(:td, inner, align: "center", style: "padding:8px 0 24px;")
+      presentation_table(content_tag(:tr, outer), width: "100%")
     end
 
     # Label and value pairs, such as a booking or an account change:
@@ -181,7 +192,7 @@ module Railsui
           content_tag(:td, label, class: "rui-email-muted rui-email-row",
             style: css("padding" => "10px 16px 10px 0", "border-top" => border, "font-family" => email_theme.font,
               "font-size" => "14px", "line-height" => "20px", "color" => email_theme.light(:muted), "vertical-align" => "top")),
-          content_tag(:td, value, align: "right", class: "rui-email-heading rui-email-row",
+          content_tag(:td, detail_value(value), align: "right", class: "rui-email-heading rui-email-row",
             style: css("padding" => "10px 0", "border-top" => border, "font-family" => email_theme.font,
               "font-size" => "14px", "line-height" => "20px", "font-weight" => "600", "color" => email_theme.light(:heading), "text-align" => "right"))
         ]))
@@ -394,6 +405,15 @@ module Railsui
     end
 
     private
+
+    # Email apps turn a bare address into a blue underlined link. Linking it
+    # ourselves keeps the colour and weight of the other values.
+    def detail_value(value)
+      return value unless value.is_a?(String) && !value.html_safe? && value.match?(/\A[^@\s]+@[^@\s]+\.[^@\s]+\z/)
+
+      mail_to(value, value, class: "rui-email-heading",
+        style: css("color" => email_theme.light(:heading), "text-decoration" => "none", "font-weight" => "600"))
+    end
 
     def css(rules)
       rules.filter_map { |k, v| "#{k}:#{v}" unless v.nil? || v == "" }.join(";")

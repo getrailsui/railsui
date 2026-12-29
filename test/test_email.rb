@@ -103,6 +103,23 @@ class TestEmail < Minitest::Test
     assert_includes Nokogiri::HTML(html).at_css(".rui-email-logo-text").text, Railsui.config.application_name
   end
 
+  def test_sign_in_code_stays_one_copyable_string
+    doc = Nokogiri::HTML(RailsuiMailerPreview.new.sign_in_code.html_part.body.decoded)
+    box = doc.at_css("td.rui-email-code")
+
+    assert_equal "482 913", box.at_css(".rui-email-code-digits").text
+    assert_includes box.text, "Expires in 10 minutes"
+  end
+
+  def test_addresses_in_details_keep_the_value_style
+    doc = Nokogiri::HTML(RailsuiMailerPreview.new.email_changed.html_part.body.decoded)
+    link = doc.at_css("td.rui-email-row a[href^='mailto:']")
+
+    assert link, "addresses are linked by us, not by the email app"
+    assert_includes link["style"], "text-decoration:none"
+    assert_includes link["style"], "color:#{Railsui::EmailTheme::DEFAULTS[:light][:heading]}"
+  end
+
   def write_style(style)
     FileUtils.mkdir_p(Rails.root.join("config/railsui"))
     File.write(Rails.root.join(Railsui::EmailTheme::PATH), "style: #{style}\n")
