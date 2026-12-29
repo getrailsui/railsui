@@ -11,6 +11,9 @@ module Railsui
       # Only install Action Text if not already installed
       unless action_text_installed?
         rails_command "action_text:install"
+        # It can add image_processing to the Gemfile, and Rails commands fail until that is
+        # installed. So does Bundler itself, unless it leaves the environment of this app.
+        Bundler.with_original_env { run "bundle install" }
       else
         say "✓ Action Text already installed", :green
       end
@@ -280,6 +283,20 @@ module Railsui
         FileUtils.touch(Rails.root.join("app/assets/builds/.keep"))
         say "✓ Tailwind CSS configured", :green
       end
+
+      declare_builds_for_sprockets
+    end
+
+    # Sprockets only serves files that its manifest lists. Propshaft has no manifest.
+    def declare_builds_for_sprockets
+      manifest = Rails.root.join("app/assets/config/manifest.js")
+      return unless manifest.exist?
+
+      content = manifest.read
+      return if content.match?(%r{^//= link_tree \.\./builds\b})
+
+      manifest.write("#{content.chomp}\n//= link_tree ../builds\n")
+      say "✓ Added app/assets/builds to the Sprockets manifest", :green
     end
 
     # JS Dependencies for build mode (existing behavior)
@@ -689,6 +706,28 @@ module Railsui
                        after: "class RailsuiMailer < ApplicationMailer\n"
 
       copy_sample_mailers(theme)
+      update_sample_mailer_tests
+      set_mailer_host_for_tests
+    end
+
+    # The emails have links, which need a host. Rails sets one in new apps since 7.2.
+    def set_mailer_host_for_tests
+      file = Rails.root.join("config/environments/test.rb")
+      return if !file.exist? || file.read.include?("action_mailer.default_url_options")
+
+      setting = %(\n  config.action_mailer.default_url_options = { host: "www.example.com" }\n)
+      file.write(file.read.sub(/^end\s*\z/) { "#{setting}end\n" })
+    end
+
+    # Rails generates tests that look for "Hi", which is not in the emails of the app kits
+    def update_sample_mailer_tests
+      {
+        "test/mailers/railsui_mailer_test.rb" => ['assert_match "Hi", mail.body.encoded', "assert_predicate mail.body.encoded, :present?"],
+        "spec/mailers/railsui_mailer_spec.rb" => ['expect(mail.body.encoded).to match("Hi")', "expect(mail.body.encoded).to be_present"]
+      }.each do |file, (generated, replacement)|
+        path = Rails.root.join(file)
+        path.write(path.read.gsub(generated, replacement)) if path.exist?
+      end
     end
 
     def copy_sample_mailers(theme)
@@ -802,6 +841,24 @@ module Railsui
 
       # Copy layouts
       directory "themes/#{theme}/views/layouts/rui", "app/views/layouts/rui", force: true
+    end
+
+    # Goes before the app's own stylesheets. Those include the sources in
+    # stylesheets/railsui, and when they load first, the resets of Tailwind
+    # override the buttons and form fields.
+    def link_tailwind_stylesheet
+      layout_file = Rails.root.join("app/views/layouts/application.html.erb")
+      return unless layout_file.exist?
+
+      content = layout_file.read
+      return if content.match?(/stylesheet_link_tag[\s(]+["']tailwind["']/)
+
+      link = %(    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>\n)
+      position = content.index(/^[ \t]*<%= stylesheet_link_tag/) || content.index(%r{^[ \t]*</head>})
+      return say("Add this to the head of your layout: #{link.strip}", :yellow) unless position
+
+      layout_file.write(content.insert(position, link))
+      say "✓ Added the Tailwind stylesheet to the application layout", :green
     end
 
     def copy_railsui_head(_theme)
