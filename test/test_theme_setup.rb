@@ -16,7 +16,7 @@ class TestThemeSetup < Minitest::Test
   end
 
   def teardown
-    FileUtils.rm_f([*LOCKFILES.keys, "package.json"].map { |file| Rails.root.join(file) })
+    FileUtils.rm_f([*LOCKFILES.keys, "package.json", "app/views/layouts/application.html.erb", "app/assets/config/manifest.js"].map { |file| Rails.root.join(file) })
   end
 
   LOCKFILES.each do |file, package_manager|
@@ -62,6 +62,69 @@ class TestThemeSetup < Minitest::Test
     FileUtils.rm_f(routes)
   end
 
+  def test_links_the_compiled_css_before_the_other_stylesheets
+    [":app", '"application"'].each do |name|
+      layout = in_app("app/views/layouts/application.html.erb", <<~ERB)
+        <head>
+            <%= stylesheet_link_tag #{name}, "data-turbo-track": "reload" %>
+        </head>
+      ERB
+      2.times { quietly { @setup.link_tailwind_stylesheet } }
+
+      assert_equal ['"tailwind"', name], layout.read.scan(/stylesheet_link_tag ([^,]+),/).flatten
+    end
+  end
+
+  def test_links_the_compiled_css_in_a_layout_without_stylesheets
+    layout = in_app("app/views/layouts/application.html.erb", "<head>\n  <title>App</title>\n</head>\n")
+    quietly { @setup.link_tailwind_stylesheet }
+
+    assert_match(/<title>.*stylesheet_link_tag "tailwind".*<\/head>/m, layout.read)
+  end
+
+  def test_declares_the_builds_for_sprockets_once
+    manifest = in_app("app/assets/config/manifest.js", "//= link_tree ../images")
+    2.times { quietly { @setup.declare_builds_for_sprockets } }
+
+    assert_equal "//= link_tree ../images\n//= link_tree ../builds\n", manifest.read
+  end
+
+  def test_installs_the_gems_that_action_text_adds
+    commands = []
+    @setup.define_singleton_method(:rails_command) { |command| commands << command }
+    @setup.define_singleton_method(:run) { |command| commands << "#{command} #{ENV["RUBYOPT"].to_s[/bundler.setup/]}".strip }
+    @setup.define_singleton_method(:action_text_installed?) { false }
+    @setup.install_gems
+
+    assert_equal ["action_text:install", "bundle install"], commands.last(2)
+  end
+
+  def test_sample_mailer_tests_do_not_look_for_text_the_emails_lack
+    minitest = in_app("test/mailers/railsui_mailer_test.rb", %(    assert_match "Hi", mail.body.encoded\n) * 3)
+    rspec = in_app("spec/mailers/railsui_mailer_spec.rb", %(      expect(mail.body.encoded).to match("Hi")\n))
+    @setup.update_sample_mailer_tests
+
+    assert_equal "    assert_predicate mail.body.encoded, :present?\n" * 3, minitest.read
+    assert_equal "      expect(mail.body.encoded).to be_present\n", rspec.read
+  ensure
+    FileUtils.rm_f([minitest, rspec].compact)
+  end
+
+  def test_sets_a_mailer_host_for_tests_once
+    config = in_app("config/environments/test.rb", "Rails.application.configure do\n  config.eager_load = false\nend\n")
+    2.times { @setup.set_mailer_host_for_tests }
+
+    assert_equal <<~RUBY, config.read
+      Rails.application.configure do
+        config.eager_load = false
+
+        config.action_mailer.default_url_options = { host: "www.example.com" }
+      end
+    RUBY
+  ensure
+    FileUtils.rm_f(config) if config
+  end
+
   def test_unreadable_agent_instructions_do_not_stop_an_update
     FileUtils.mkdir_p(Rails.root.join("AGENTS.md"))
     @setup.define_singleton_method(:say) { |text = "", *| puts text }
@@ -99,6 +162,18 @@ class TestThemeSetup < Minitest::Test
   end
 
   private
+
+  def in_app(file, text)
+    path = Rails.root.join(file)
+    path.dirname.mkpath
+    path.write(text)
+    path
+  end
+
+  def quietly
+    @setup.define_singleton_method(:say) { |*| }
+    yield
+  end
 
   # Returns what was printed, and the exit status if it stopped
   def run_setup_check(options, input:)

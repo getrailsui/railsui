@@ -13,6 +13,23 @@ Notes start at 3.5.0. For older versions, see the
   components, pages, Stimulus controllers, helpers, icons, colors and classes.
   The instructions tell coding agents to use them.
 
+### Fixed
+
+- Buttons and form fields had no styles in pages that use the default layout of a new
+  app. The installer now links `tailwind` in `app/views/layouts/application.html.erb`,
+  before the other stylesheets. In an existing app, add this line above them:
+  `<%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>`.
+- The installer stopped partway on Rails 7 when `image_processing` was not installed yet.
+- The Rails UI pages raised `AssetNotPrecompiledError` in Rails 7 apps that use Sprockets
+  and importmap. Installing or updating now adds `app/assets/builds` to
+  `app/assets/config/manifest.js`.
+- New apps started with three failing tests, because the generated mailer tests looked
+  for text that the sample emails don't have. In an existing app, replace
+  `assert_match "Hi", mail.body.encoded` in `test/mailers/railsui_mailer_test.rb` with
+  `assert_predicate mail.body.encoded, :present?`. Before Rails 7.2, also add
+  `config.action_mailer.default_url_options = { host: "www.example.com" }` to
+  `config/environments/test.rb`.
+
 ## [3.7.0] - 2026-12-26
 
 ### Changed
