@@ -255,18 +255,58 @@ rails generate railsui_charts:install
 
 ## Coding agents
 
-The installer adds a section to your app's `AGENTS.md` that tells agents such as
-Claude Code and Cursor how to build screens with your app kit. It lists the classes
-your kit has, and changes when you switch kits. `CLAUDE.md` imports it.
+Bring your own coding agent, such as Claude Code or Cursor. Rails UI gives it the
+instructions and the source to copy from. It doesn't include an AI, and there is no API
+key or account to connect. Open your agent in your app and ask for what you want, such as
+"Add a New project button that opens a modal with a form."
 
-Run this to add it to an existing app, or to refresh it:
+The installer adds a section to your app's `AGENTS.md` that tells coding agents how
+to build screens with your app kit. To also add rules for Cursor and Claude Code, run:
 
 ```bash
-rails g railsui:agents
+bin/rails g railsui:ai
 ```
 
-Only the part between the `railsui` markers is replaced. Install with
-`rails g railsui:install --no-agents` to leave it out.
+It works in new and existing apps. It writes these files:
+
+- `AGENTS.md`: the rules and classes of your app kit, for any agent
+- `.cursor/rules/railsui.mdc`: rules for Cursor
+- `.claude/rules/railsui.md`: rules for Claude Code
+- `llms.txt`: an index of the components, pages, colors, controllers and helpers you have
+
+Commit them, so that your whole team gets the same rules. `llms.txt` is in the root of
+your app and not in `public`, so it is not on your website.
+
+Your own text is safe. Only the part between the `railsui` markers is replaced. Run the
+command again after you update the gem or add Rails UI Tables or Charts. When you change
+app kits, the files update on their own.
+
+### Look up source
+
+The rules tell agents to use two commands. You can use them too.
+
+```bash
+bin/rails railsui:list                  # what there is
+bin/rails railsui:list components       # one type
+bin/rails railsui:list modal            # search by name
+bin/rails railsui:list icons arrow      # search one type
+
+bin/rails railsui:show modal/base       # a component
+bin/rails railsui:show pages/dashboard  # a full page
+bin/rails railsui:show railsui-modal    # a Stimulus controller
+bin/rails railsui:show btn-primary      # the CSS of a class
+bin/rails railsui:show f.text_field     # a form builder method
+```
+
+They print the source for your app kit from the gem, and the colors and classes from your
+app. When a name fits more than one thing, `show` lists the choices. Add `--format=erb` or
+`--format=html` to print one version of a component. There is no server to run, and
+they work without a database.
+
+### Only AGENTS.md
+
+`bin/rails g railsui:agents` writes only `AGENTS.md`, and has `CLAUDE.md` import it. This is
+what the installer runs. Install with `rails g railsui:install --no-agents` to leave it out.
 
 ## Updates
 

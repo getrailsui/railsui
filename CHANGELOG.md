@@ -5,6 +5,14 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+### Added
+
+- `rails g railsui:ai` adds rules for Cursor and Claude Code, a section in
+  `AGENTS.md`, and an index of your app kit in `llms.txt`.
+- `rails railsui:list` and `rails railsui:show` find and print the source of
+  components, pages, Stimulus controllers, helpers, icons, colors and classes.
+  The instructions tell coding agents to use them.
+
 ## [3.7.0] - 2026-12-26
 
 ### Changed

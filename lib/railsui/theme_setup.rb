@@ -729,7 +729,7 @@ module Railsui
     # The instructions are an extra, so a problem with them must not stop the rest
     def write_agent_guide(theme, only_refresh: false)
       guide = Railsui::AgentGuide.new(theme: theme)
-      guide.write unless only_refresh && !guide.installed?
+      only_refresh ? guide.refresh : guide.write
     rescue Railsui::AgentGuide::Error, SystemCallError => e
       say "Skipped the instructions for coding agents: #{e.message}", :yellow
     end
