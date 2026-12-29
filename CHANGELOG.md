@@ -5,6 +5,8 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-29
+
 ### Added
 
 - `rails g railsui:ai` adds rules for Cursor and Claude Code, a section in
