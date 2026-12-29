@@ -116,6 +116,7 @@ module Railsui
         copy_theme_stylesheets(@theme)
 
         # view related
+        link_tailwind_stylesheet
         copy_railsui_head(@theme)
         copy_railsui_launcher(@theme)
 

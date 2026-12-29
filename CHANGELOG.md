@@ -5,6 +5,17 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+### Fixed
+
+- Buttons and form fields had no styles in pages that use the default layout of a new
+  app. The installer now links `tailwind` in `app/views/layouts/application.html.erb`,
+  before the other stylesheets. In an existing app, add this line above them:
+  `<%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>`.
+- The installer stopped partway on Rails 7 when `image_processing` was not installed yet.
+- The Rails UI pages raised `AssetNotPrecompiledError` in Rails 7 apps that use Sprockets
+  and importmap. Installing or updating now adds `app/assets/builds` to
+  `app/assets/config/manifest.js`.
+
 ## [3.7.0] - 2026-12-26
 
 ### Changed
