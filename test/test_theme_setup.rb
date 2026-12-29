@@ -99,6 +99,17 @@ class TestThemeSetup < Minitest::Test
     assert_equal ["action_text:install", "bundle install"], commands.last(2)
   end
 
+  def test_sample_mailer_tests_do_not_look_for_text_the_emails_lack
+    minitest = in_app("test/mailers/railsui_mailer_test.rb", %(    assert_match "Hi", mail.body.encoded\n) * 3)
+    rspec = in_app("spec/mailers/railsui_mailer_spec.rb", %(      expect(mail.body.encoded).to match("Hi")\n))
+    @setup.update_sample_mailer_tests
+
+    assert_equal "    assert_predicate mail.body.encoded, :present?\n" * 3, minitest.read
+    assert_equal "      expect(mail.body.encoded).to be_present\n", rspec.read
+  ensure
+    FileUtils.rm_f([minitest, rspec].compact)
+  end
+
   def test_unreadable_agent_instructions_do_not_stop_an_update
     FileUtils.mkdir_p(Rails.root.join("AGENTS.md"))
     @setup.define_singleton_method(:say) { |text = "", *| puts text }

@@ -15,6 +15,10 @@ Notes start at 3.5.0. For older versions, see the
 - The Rails UI pages raised `AssetNotPrecompiledError` in Rails 7 apps that use Sprockets
   and importmap. Installing or updating now adds `app/assets/builds` to
   `app/assets/config/manifest.js`.
+- New apps started with three failing tests, because the generated mailer tests looked
+  for text that the sample emails don't have. In an existing app, replace
+  `assert_match "Hi", mail.body.encoded` in `test/mailers/railsui_mailer_test.rb` with
+  `assert_predicate mail.body.encoded, :present?`.
 
 ## [3.7.0] - 2026-12-26
 

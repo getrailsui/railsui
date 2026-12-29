@@ -706,6 +706,18 @@ module Railsui
                        after: "class RailsuiMailer < ApplicationMailer\n"
 
       copy_sample_mailers(theme)
+      update_sample_mailer_tests
+    end
+
+    # Rails generates tests that look for "Hi", which is not in the emails of the app kits
+    def update_sample_mailer_tests
+      {
+        "test/mailers/railsui_mailer_test.rb" => ['assert_match "Hi", mail.body.encoded', "assert_predicate mail.body.encoded, :present?"],
+        "spec/mailers/railsui_mailer_spec.rb" => ['expect(mail.body.encoded).to match("Hi")', "expect(mail.body.encoded).to be_present"]
+      }.each do |file, (generated, replacement)|
+        path = Rails.root.join(file)
+        path.write(path.read.gsub(generated, replacement)) if path.exist?
+      end
     end
 
     def copy_sample_mailers(theme)
