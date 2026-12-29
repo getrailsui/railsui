@@ -333,7 +333,7 @@ Version 2 of Rails UI has since been sunset. Unfortunately, there is no upgrade 
 
 Version 3 was a rewrite of the gem and how Rails UI works to enable better flexibility. Version 3 offers the ability to swap app kits, install on new and existing rails apps, and countless other smaller features. We chose this direction to enable more efficient development in the future and allow folks with existing apps the ability to use Rails UI.
 
-You can find version 2 on a dedicated branch on the Github repo. If you're an active user of this version be sure to update your Gemfile with the appropriate branch.
+You can find version 2 on a dedicated branch on the GitHub repo. If you're an active user of this version be sure to update your Gemfile with the appropriate branch.
 
 ```ruby
 gem "railsui", github: "getrailsui/railsui", branch: "v2"
