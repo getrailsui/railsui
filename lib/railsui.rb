@@ -17,6 +17,7 @@ module Railsui
   autoload :ThemeSetup, "railsui/theme_setup"
   autoload :AgentGuide, "railsui/agent_guide"
   autoload :FormBuilder, "railsui/form_builder"
+  autoload :Library, "railsui/library"
   autoload :EmailTheme, "railsui/email_theme"
   autoload :EmailHelper, "railsui/email_helper"
 

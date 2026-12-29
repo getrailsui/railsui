@@ -9,7 +9,8 @@ Notes start at 3.5.0. For older versions, see the
 
 - A new email system. `rails g railsui:emails` (run by the installer) adds 23
   ready-made emails for accounts, billing, notifications and announcements, with
-  plain-text versions and previews at `/rails/mailers/railsui_mailer`. They use
+  plain-text versions, previews at `/rails/mailers/railsui_mailer` and a test
+  that renders each one. They use
   tables and inline styles so they hold up in Gmail and Outlook on Windows, stack
   on phones, and have a dark mode for Apple Mail, iOS Mail and Outlook.com. Every
   email has a preheader, and buttons are fully clickable in Outlook.
@@ -32,14 +33,42 @@ Notes start at 3.5.0. For older versions, see the
 
 - `rails g railsui:update` no longer overwrites the mailer layout and sample
   emails, which now belong to the app. Apps installed before can switch with
-  `rails g railsui:emails`; it replaces `app/mailers/railsui_mailer.rb` and its
-  views. Templates that use `email_action`, `email_callout` and `spacer` keep
-  working.
+  `rails g railsui:emails`; it replaces `app/mailers/railsui_mailer.rb`, its
+  views, and the generated mailer test for the old sample emails. Templates
+  that use `email_action`, `email_callout` and `spacer` keep working.
+- `rails railsui:list mailers` lists the ready-made emails.
 
 ### Removed
 
 - The per-theme `rui/railsui_mailer` layout and the minimal, promotion and
   transactional samples, replaced by the email system.
+
+## [3.8.0] - 2026-12-29
+
+### Added
+
+- `rails g railsui:ai` adds rules for Cursor and Claude Code, a section in
+  `AGENTS.md`, and an index of your app kit in `llms.txt`.
+- `rails railsui:list` and `rails railsui:show` find and print the source of
+  components, pages, Stimulus controllers, helpers, icons, colors and classes.
+  The instructions tell coding agents to use them.
+
+### Fixed
+
+- Buttons and form fields had no styles in pages that use the default layout of a new
+  app. The installer now links `tailwind` in `app/views/layouts/application.html.erb`,
+  before the other stylesheets. In an existing app, add this line above them:
+  `<%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>`.
+- The installer stopped partway on Rails 7 when `image_processing` was not installed yet.
+- The Rails UI pages raised `AssetNotPrecompiledError` in Rails 7 apps that use Sprockets
+  and importmap. Installing or updating now adds `app/assets/builds` to
+  `app/assets/config/manifest.js`.
+- New apps started with three failing tests, because the generated mailer tests looked
+  for text that the sample emails don't have. In an existing app, replace
+  `assert_match "Hi", mail.body.encoded` in `test/mailers/railsui_mailer_test.rb` with
+  `assert_predicate mail.body.encoded, :present?`. Before Rails 7.2, also add
+  `config.action_mailer.default_url_options = { host: "www.example.com" }` to
+  `config/environments/test.rb`.
 
 ## [3.7.0] - 2026-12-26
 

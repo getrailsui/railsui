@@ -6,6 +6,7 @@ module Railsui
     #   app/mailers/railsui_mailer.rb      23 ready-made emails
     #   app/views/railsui_mailer/          their HTML and plain-text views
     #   <previews>/railsui_mailer_preview.rb
+    #   test/mailers/railsui_mailer_test.rb  renders every email
     #
     # and, when the app has them, themed views for Devise's emails and for the
     # password reset email from `rails generate authentication`.
@@ -37,6 +38,22 @@ module Railsui
       def preview
         dir = File.directory?(File.join(destination_root, "spec")) && !File.directory?(File.join(destination_root, "test/mailers")) ? "spec" : "test"
         copy_file "railsui_mailer_preview.rb", "#{dir}/mailers/previews/railsui_mailer_preview.rb"
+      end
+
+      # A test that renders every email. It also replaces the test that
+      # `rails generate mailer` made for the old sample emails, which would fail
+      # once they're gone. A test the app has changed is left alone.
+      def tests
+        spec = File.join(destination_root, "spec/mailers/railsui_mailer_spec.rb")
+        minitest = File.join(destination_root, "test/mailers/railsui_mailer_test.rb")
+
+        if File.exist?(spec)
+          copy_file "railsui_mailer_spec.rb", "spec/mailers/railsui_mailer_spec.rb", force: true if old_sample_test?(spec)
+        elsif File.exist?(minitest)
+          copy_file "railsui_mailer_test.rb", "test/mailers/railsui_mailer_test.rb", force: true if old_sample_test?(minitest)
+        elsif File.directory?(File.join(destination_root, "test"))
+          copy_file "railsui_mailer_test.rb", "test/mailers/railsui_mailer_test.rb"
+        end
       end
 
       def devise
@@ -81,6 +98,11 @@ module Railsui
 
       def theme
         options[:theme].presence || Railsui.config.theme.presence || "hound"
+      end
+
+      def old_sample_test?(path)
+        content = File.read(path)
+        content.include?("promotion") && content.include?("transactional")
       end
 
       def gem_in_bundle?(name)

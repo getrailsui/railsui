@@ -101,6 +101,7 @@ module Railsui
 
         # Emails: layout settings, ready-made mailer, previews, Devise views
         generate "railsui:emails", "--theme=#{@theme}"
+        set_mailer_host_for_tests
 
         # Install JS dependencies based on build mode
         if @build_mode == "nobuild"
@@ -114,6 +115,7 @@ module Railsui
         copy_theme_stylesheets(@theme)
 
         # view related
+        link_tailwind_stylesheet
         copy_railsui_head(@theme)
         copy_railsui_launcher(@theme)
 

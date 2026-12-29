@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 module Railsui
-  # Writes instructions for coding agents to the app's AGENTS.md, so that the UI
-  # they write uses the installed app kit. The classes are read from the app's
-  # own stylesheets, because every kit has different ones.
+  # Writes instructions for coding agents, so that the UI they write uses the
+  # installed app kit. The classes are read from the app's own stylesheets, because
+  # every kit has different ones. `write` adds them to AGENTS.md. `write_all` also
+  # adds rules for Cursor and Claude Code, and an index of the kit in llms.txt.
   class AgentGuide
     class Error < StandardError; end
 
@@ -38,18 +39,45 @@ module Railsui
       app/javascript/controllers/railsui
     ].freeze
 
+    AGENTS = "AGENTS.md"
+    CURSOR = ".cursor/rules/railsui.mdc"
+    CLAUDE = ".claude/rules/railsui.md"
+    INDEX = "llms.txt"
+
+    # The files that make an agent load the rules
+    UI_FILES = %w[
+      app/views/**/*
+      app/components/**/*
+      app/helpers/**/*
+      app/javascript/**/*
+      app/assets/stylesheets/**/*
+      app/assets/tailwind/**/*
+    ].freeze
+
     def initialize(root: Rails.root, theme: Railsui::Configuration.load!.theme)
       @root = Pathname(root)
       @theme = theme
     end
 
     def write
-      if @theme.blank? || classes.empty?
-        raise Error, "Rails UI is not installed in this app yet. Run `rails railsui:install` first."
-      end
-
+      check_install
       write_block(agents_path, content)
       write_block(claude_path, "@AGENTS.md") unless claude_reads_agents?
+    end
+
+    # Returns the paths it wrote
+    def write_all
+      check_install
+      files.each { |file, (text, header)| write_block(@root.join(file), text.call, header: header) }.keys
+    end
+
+    # Updates the files that are already there, such as after a change of app kit
+    def refresh
+      present = files.select { |file, _| read(@root.join(file)).include?(START) }
+      return if present.empty?
+
+      check_install
+      present.each { |file, (text, _)| write_block(@root.join(file), text.call) }
     end
 
     def installed?
@@ -75,17 +103,14 @@ module Railsui
         Before writing UI:
 
         1. Look for a similar screen or partial in `app/views` and follow it.
-        2. For components, copy the markup from the gem. `bundle show railsui` prints
-           its folder, and the examples are in `app/views/railsui/themes/#{@theme}/components`.
-           Those files are documentation pages: copy only what is inside
-           `content_for :html`, and change `<%%` to `<%`. In development, `/railsui`
-           shows them in the browser.
+        2. #{lookup_steps.gsub("\n", "\n   ")}
 
         Rules:
 
         - Use the classes below, then Tailwind utilities for layout and spacing. Don't
           invent component classes: if a name is not listed here, look for it in
           `app/assets/stylesheets` before using it.
+        - #{controller_rule}
         - #{color_rule}
         - Include `dark:` variants when the screens around it have them.
         - Build forms with `form_with(model: record, builder: Railsui::FormBuilder)`. For
@@ -109,7 +134,170 @@ module Railsui
       MARKDOWN
     end
 
+    # For Cursor and Claude Code, which load it next to the file they work on
+    def rules
+      <<~MARKDOWN
+        # Rails UI (#{@theme} app kit)
+
+        Look up the real source before you write UI. Don't guess Tailwind classes,
+        helper names or controller names.
+
+        #{lookup_steps}
+
+        Rules:
+
+        - Look for a similar screen in `app/views` first and follow it.
+        - Use component classes such as `btn btn-primary`, then Tailwind utilities for layout
+          and spacing. `bin/rails railsui:list classes` prints every component class.
+        - #{color_rule}
+        - Include `dark:` variants when the screens around it have them.
+        - Build forms with `form_with(model: record, builder: Railsui::FormBuilder)`.
+          `bin/rails railsui:list form_builder` prints its methods.
+        - Render icons with `icon "name", class: "size-5"`. Check the name with
+          `bin/rails railsui:list icons arrow`.
+        - #{controller_rule}
+        - #{addon_rule}
+        - Don't add or edit files in these folders, because updating Rails UI replaces them:
+          #{REPLACED.map { |folder| "`#{folder}`" }.join(", ")}.
+
+        `llms.txt` lists everything by name. Run `rails g railsui:ai` to refresh this file.
+      MARKDOWN
+    end
+
+    # Names only. The lookup commands print the source.
+    def index
+      <<~MARKDOWN
+        # Rails UI
+
+        > What this app can use from Rails UI #{Railsui::VERSION} with the #{@theme} app kit.
+        > Print the source of any name with `bin/rails railsui:show NAME`,
+        > such as `bin/rails railsui:show #{sample_component}`.
+
+        #{index_sections.compact.join("\n\n")}
+
+        Run `rails g railsui:ai` to refresh this file.
+      MARKDOWN
+    end
+
     private
+
+    def check_install
+      return unless @theme.blank? || classes.empty?
+
+      raise Error, "Rails UI is not installed in this app yet. Run `rails railsui:install` first."
+    end
+
+    # Each file with its text, and the header it needs when it is new
+    def files
+      {
+        AGENTS => [method(:content)],
+        CURSOR => [method(:rules), <<~YAML],
+          ---
+          description: Rails UI components, classes, helpers and Stimulus controllers. Use when writing or changing UI.
+          globs: #{UI_FILES.join(",")}
+          alwaysApply: false
+          ---
+        YAML
+        CLAUDE => [method(:rules), <<~YAML],
+          ---
+          paths:
+          #{UI_FILES.map { |glob| "  - \"#{glob}\"" }.join("\n")}
+          ---
+        YAML
+        INDEX => [method(:index)]
+      }
+    end
+
+    def library = @library ||= Railsui::Library.new(root: @root, theme: @theme)
+
+    def sample_component = library.entries("components").find { |entry| entry.name.start_with?("modal/") }.id
+
+    def lookup_steps
+      <<~MARKDOWN.strip
+        Find the component and copy its source. These commands print it from the gem:
+
+        ```bash
+        bin/rails railsui:list            # what there is
+        bin/rails railsui:list modal      # search by name
+        bin/rails railsui:show #{sample_component}
+        bin/rails railsui:show pages/#{library.entries("pages").first.name}
+        ```
+
+        `show` also takes a controller, helper, icon, class or token.
+        In development, `/railsui` shows the components in the browser.
+      MARKDOWN
+    end
+
+    def controller_rule
+      "The app already registers the controllers in `bin/rails railsui:list controllers`. " \
+        "Skip the `import` and `application.register` lines that some examples show."
+    end
+
+    def addon_rule
+      missing = {"tables" => "railsui_tables", "charts" => "railsui_charts"}.reject { |_, name| library.addons.include?(name) }
+      return "For data tables and charts, use the `railsui_table` and `railsui_chart` helpers." if missing.empty?
+
+      "This app doesn't have #{missing.values.map { |name| "`#{name}`" }.join(" or ")}. " \
+        "Don't call #{missing.values.map { |name| "`#{name.delete_suffix("s")}`" }.join(" or ")} helpers unless you add the gem first."
+    end
+
+    def index_sections
+      [
+        *Railsui::Library::DOCS.map { |type| section(type, grouped_names(type)) },
+        section("pages", library.entries("pages").map { |entry| "- #{entry.name}: #{entry.note}" }),
+        section("shared", grouped_names("shared"), "Render them as `rui/shared/NAME`."),
+        section("layouts", [names("layouts")]),
+        section("controllers", [names("controllers")]),
+        section("helpers", signatures("helpers") { |entry| !addon_helper?(entry) }),
+        section("form_builder", [names("form_builder")]),
+        addon_section("Table", "railsui_tables"),
+        addon_section("Chart", "railsui_charts"),
+        section("tokens", token_lines),
+        section("classes", classes.map { |group, found| "- #{group}: #{found.join(", ")}" }),
+        section("icons", ["#{library.entries("icons").size} Heroicons. Search them with `bin/rails railsui:list icons arrow`."])
+      ]
+    end
+
+    def section(type, lines, note = nil)
+      return if lines.all?(&:blank?)
+
+      ["## #{Railsui::Library::TYPES[type]} (#{type})", "", *([note, ""] if note), *lines].join("\n")
+    end
+
+    def names(type) = library.entries(type).map(&:name).join(", ")
+
+    # "modal/base" and "modal/with_form" become "- modal: base, with_form"
+    def grouped_names(type)
+      grouped = library.entries(type).map { |entry| entry.name.rpartition("/").values_at(0, 2) }.group_by(&:first)
+      grouped.map do |folder, found|
+        list = found.map(&:last).join(", ")
+        folder.empty? ? "- #{list}" : "- #{folder}/: #{list}"
+      end
+    end
+
+    def signatures(type, &filter)
+      library.entries(type).select(&filter).map { |entry| "- `#{entry.name}#{entry.note}`" }
+    end
+
+    def addon_helper?(entry) = entry.name.match?(/\Arailsui_(?!meta_tags|head|launcher|body_classes)/)
+
+    # The helpers of a gem and its Pro version
+    def addon_section(title, name)
+      return "## #{title} helpers\n\nNot in this app. The `#{name}` gem adds them." unless library.addons.include?(name)
+
+      found = signatures("helpers") { |entry| entry.path.to_s.match?(%r{/lib/#{name}(_pro)?/}) }
+      ["## #{title} helpers (helpers)", "", *found].join("\n")
+    end
+
+    # Palettes have eleven shades, so give them as a range
+    def token_lines
+      groups = library.entries("tokens").group_by { |entry| entry.name.sub(/-\d+\z/, "") }
+      groups.map do |name, found|
+        next "- --#{name}: #{found.first.note}" if found.one?
+
+        "- --#{name}-*: #{found.map { |entry| entry.name[/\d+\z/] }.join(", ")}. Use as `bg-#{name.delete_prefix("color-")}-#{found.first.name[/\d+\z/]}`."
+      end
+    end
 
     def css
       @css ||= @root.glob("app/assets/stylesheets/railsui/*.css").sort.map { |path| path.read.scrub }.join("\n")
@@ -123,7 +311,7 @@ module Railsui
       "Use #{palettes.map { |name| "`#{name}-*`" }.join(" and ")} colors for the brand, not a fixed color."
     end
 
-    def agents_path = @root.join("AGENTS.md")
+    def agents_path = @root.join(AGENTS)
 
     def claude_path = @root.join("CLAUDE.md")
 
@@ -139,7 +327,7 @@ module Railsui
     def read(path) = path.exist? ? path.binread : "".b
 
     # Only touches what is between the markers, as the rest belongs to the app
-    def write_block(path, text)
+    def write_block(path, text, header: nil)
       block = "#{START}\n#{text.strip}\n#{FINISH}".b
       existing = read(path)
       # With a marker missing, it isn't clear which text is ours to replace
@@ -150,10 +338,11 @@ module Railsui
       updated = if existing.match?(BLOCK)
         existing.sub(BLOCK) { block }
       elsif existing.strip.empty?
-        "#{block}\n"
+        "#{header}#{"\n" if header}".b + "#{block}\n".b
       else
         "#{existing.rstrip}\n\n#{block}\n"
       end
+      path.dirname.mkpath
       path.binwrite(updated)
     end
   end

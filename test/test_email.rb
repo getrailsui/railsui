@@ -222,6 +222,41 @@ class TestEmailsGenerator < Minitest::Test
     refute File.exist?(File.join(@root, "app/views/devise"))
   end
 
+  def write_app_file(path, content)
+    full = File.join(@root, path)
+    FileUtils.mkdir_p(File.dirname(full))
+    File.write(full, content)
+    full
+  end
+
+  def test_adds_a_test_that_renders_every_email
+    FileUtils.mkdir_p(File.join(@root, "test"))
+    run_generator
+
+    assert_includes File.read(File.join(@root, "test/mailers/railsui_mailer_test.rb")), 'ActionMailer::Preview.find("railsui_mailer")'
+  end
+
+  def test_replaces_the_old_generated_mailer_test
+    old = write_app_file("test/mailers/railsui_mailer_test.rb", "test \"promotion\" do\nend\ntest \"transactional\" do\nend\n")
+    run_generator
+
+    assert_includes File.read(old), "preview.emails.each"
+  end
+
+  def test_keeps_a_mailer_test_the_app_wrote
+    mine = write_app_file("test/mailers/railsui_mailer_test.rb", "# my own test\n")
+    run_generator
+
+    assert_equal "# my own test\n", File.read(mine)
+  end
+
+  def test_replaces_the_old_generated_mailer_spec
+    old = write_app_file("spec/mailers/railsui_mailer_spec.rb", "it \"promotion\"\nit \"transactional\"\n")
+    run_generator
+
+    assert_includes File.read(old), "RSpec.describe RailsuiMailer"
+  end
+
   def test_keeps_an_existing_email_yml
     path = File.join(@root, "config/railsui/email.yml")
     FileUtils.mkdir_p(File.dirname(path))

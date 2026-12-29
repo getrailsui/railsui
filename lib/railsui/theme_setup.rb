@@ -11,6 +11,9 @@ module Railsui
       # Only install Action Text if not already installed
       unless action_text_installed?
         rails_command "action_text:install"
+        # It can add image_processing to the Gemfile, and Rails commands fail until that is
+        # installed. So does Bundler itself, unless it leaves the environment of this app.
+        Bundler.with_original_env { run "bundle install" }
       else
         say "✓ Action Text already installed", :green
       end
@@ -280,6 +283,20 @@ module Railsui
         FileUtils.touch(Rails.root.join("app/assets/builds/.keep"))
         say "✓ Tailwind CSS configured", :green
       end
+
+      declare_builds_for_sprockets
+    end
+
+    # Sprockets only serves files that its manifest lists. Propshaft has no manifest.
+    def declare_builds_for_sprockets
+      manifest = Rails.root.join("app/assets/config/manifest.js")
+      return unless manifest.exist?
+
+      content = manifest.read
+      return if content.match?(%r{^//= link_tree \.\./builds\b})
+
+      manifest.write("#{content.chomp}\n//= link_tree ../builds\n")
+      say "✓ Added app/assets/builds to the Sprockets manifest", :green
     end
 
     # JS Dependencies for build mode (existing behavior)
@@ -674,11 +691,21 @@ module Railsui
       end
     end
 
+    # Mailers
+    # The emails have links, which need a host. Rails sets one in new apps since 7.2.
+    def set_mailer_host_for_tests
+      file = Rails.root.join("config/environments/test.rb")
+      return if !file.exist? || file.read.include?("action_mailer.default_url_options")
+
+      setting = %(\n  config.action_mailer.default_url_options = { host: "www.example.com" }\n)
+      file.write(file.read.sub(/^end\s*\z/) { "#{setting}end\n" })
+    end
+
     # Routes
     # The instructions are an extra, so a problem with them must not stop the rest
     def write_agent_guide(theme, only_refresh: false)
       guide = Railsui::AgentGuide.new(theme: theme)
-      guide.write unless only_refresh && !guide.installed?
+      only_refresh ? guide.refresh : guide.write
     rescue Railsui::AgentGuide::Error, SystemCallError => e
       say "Skipped the instructions for coding agents: #{e.message}", :yellow
     end
@@ -751,6 +778,24 @@ module Railsui
 
       # Copy layouts
       directory "themes/#{theme}/views/layouts/rui", "app/views/layouts/rui", force: true
+    end
+
+    # Goes before the app's own stylesheets. Those include the sources in
+    # stylesheets/railsui, and when they load first, the resets of Tailwind
+    # override the buttons and form fields.
+    def link_tailwind_stylesheet
+      layout_file = Rails.root.join("app/views/layouts/application.html.erb")
+      return unless layout_file.exist?
+
+      content = layout_file.read
+      return if content.match?(/stylesheet_link_tag[\s(]+["']tailwind["']/)
+
+      link = %(    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>\n)
+      position = content.index(/^[ \t]*<%= stylesheet_link_tag/) || content.index(%r{^[ \t]*</head>})
+      return say("Add this to the head of your layout: #{link.strip}", :yellow) unless position
+
+      layout_file.write(content.insert(position, link))
+      say "✓ Added the Tailwind stylesheet to the application layout", :green
     end
 
     def copy_railsui_head(_theme)
