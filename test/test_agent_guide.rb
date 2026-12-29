@@ -49,10 +49,81 @@ class TestAgentGuide < Minitest::Test
     helpers.each { |helper| assert_includes Railsui::FormBuilder.public_instance_methods(false), helper.to_sym }
   end
 
-  def test_points_at_components_that_exist
-    path = guide.content[%r{app/views/railsui/themes/\w+/components}]
+  def test_every_kit_only_mentions_names_that_can_be_looked_up
+    kits.each do |kit|
+      install kit
+      library = Railsui::Library.new(root: @root, theme: kit)
+      text = [guide(kit).content, guide(kit).rules, guide(kit).index].join("\n")
+      names = text.scan(/railsui:show ([a-z][\w\/-]+)/).flatten.uniq
 
-    assert File.directory?(File.expand_path("../#{path}", __dir__))
+      refute_empty names
+      names.each { |name| assert library.find(name).entry, "#{kit} has no #{name}" }
+      text.scan(/railsui:list ([a-z_]+)/).flatten.uniq.each { |name| refute_empty library.search(name), name }
+    end
+  end
+
+  def test_generated_text_has_no_em_dashes
+    kits.each do |kit|
+      install kit
+
+      refute_match(/\u2014/, [guide(kit).content, guide(kit).rules, guide(kit).index].join, kit)
+    end
+  end
+
+  def test_index_lists_what_the_kit_has
+    index = guide.index
+
+    assert_includes index, "- modal/: base, centered_dual_action, dismiss_icon, single_action, with_form"
+    assert_includes index, "- dashboard: Admin dashboard"
+    assert_includes index, "--color-primary-*: 50, 100"
+    assert_includes index, "`icon(name, options = {})`"
+    assert_includes index, "The `railsui_charts` gem adds them."
+    assert_operator index.bytesize, :<, 12_000
+  end
+
+  def test_write_all_writes_every_file_once
+    files = nil
+    2.times { files = guide.write_all }
+
+    assert_equal %w[AGENTS.md .cursor/rules/railsui.mdc .claude/rules/railsui.md llms.txt], files
+    files.each { |file| assert_equal 1, read(file).scan(Railsui::AgentGuide::START).size, file }
+    refute_path_exists @root.join("CLAUDE.md")
+  end
+
+  def test_rules_start_with_valid_frontmatter
+    guide.write_all
+    cursor = frontmatter(".cursor/rules/railsui.mdc")
+    claude = frontmatter(".claude/rules/railsui.md")
+
+    assert_equal false, cursor["alwaysApply"]
+    assert_includes cursor["globs"].split(","), "app/views/**/*"
+    assert_includes claude["paths"], "app/views/**/*"
+  end
+
+  def test_write_all_keeps_what_the_app_wrote
+    guide.write_all
+    rules = @root.join(".cursor/rules/railsui.mdc")
+    rules.write("#{rules.read.sub("alwaysApply: false", "alwaysApply: true")}\nOurs.\n")
+    @root.join("llms.txt").write("# My app\n")
+    guide("shepherd").write_all
+
+    assert_includes rules.read, "alwaysApply: true"
+    assert rules.read.end_with?("\nOurs.\n")
+    assert_includes rules.read, "(shepherd app kit)"
+    assert read("llms.txt").start_with?("# My app\n")
+  end
+
+  def test_refresh_only_updates_files_that_are_there
+    guide.refresh
+    refute_path_exists @root.join("AGENTS.md")
+
+    guide.write_all
+    @root.join("AGENTS.md").delete
+    guide("shepherd").refresh
+
+    refute_path_exists @root.join("AGENTS.md")
+    assert_includes read("llms.txt"), "the shepherd app kit"
+    assert_includes read(".claude/rules/railsui.md"), "(shepherd app kit)"
   end
 
   def test_creates_both_files_once
@@ -141,6 +212,8 @@ class TestAgentGuide < Minitest::Test
   def kits = Dir.children(KITS).select { |kit| File.directory?("#{KITS}/#{kit}/stylesheets") }
 
   def guide(theme = "hound") = Railsui::AgentGuide.new(root: @root, theme: theme)
+
+  def frontmatter(file) = YAML.safe_load(read(file)[/\A---\n(.*?)^---$/m, 1])
 
   def read(file) = @root.join(file).read
 
