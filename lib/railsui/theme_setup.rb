@@ -707,6 +707,16 @@ module Railsui
 
       copy_sample_mailers(theme)
       update_sample_mailer_tests
+      set_mailer_host_for_tests
+    end
+
+    # The emails have links, which need a host. Rails sets one in new apps since 7.2.
+    def set_mailer_host_for_tests
+      file = Rails.root.join("config/environments/test.rb")
+      return if !file.exist? || file.read.include?("action_mailer.default_url_options")
+
+      setting = %(\n  config.action_mailer.default_url_options = { host: "www.example.com" }\n)
+      file.write(file.read.sub(/^end\s*\z/) { "#{setting}end\n" })
     end
 
     # Rails generates tests that look for "Hi", which is not in the emails of the app kits

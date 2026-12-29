@@ -18,7 +18,9 @@ Notes start at 3.5.0. For older versions, see the
 - New apps started with three failing tests, because the generated mailer tests looked
   for text that the sample emails don't have. In an existing app, replace
   `assert_match "Hi", mail.body.encoded` in `test/mailers/railsui_mailer_test.rb` with
-  `assert_predicate mail.body.encoded, :present?`.
+  `assert_predicate mail.body.encoded, :present?`. Before Rails 7.2, also add
+  `config.action_mailer.default_url_options = { host: "www.example.com" }` to
+  `config/environments/test.rb`.
 
 ## [3.7.0] - 2026-12-26
 

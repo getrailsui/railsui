@@ -110,6 +110,21 @@ class TestThemeSetup < Minitest::Test
     FileUtils.rm_f([minitest, rspec].compact)
   end
 
+  def test_sets_a_mailer_host_for_tests_once
+    config = in_app("config/environments/test.rb", "Rails.application.configure do\n  config.eager_load = false\nend\n")
+    2.times { @setup.set_mailer_host_for_tests }
+
+    assert_equal <<~RUBY, config.read
+      Rails.application.configure do
+        config.eager_load = false
+
+        config.action_mailer.default_url_options = { host: "www.example.com" }
+      end
+    RUBY
+  ensure
+    FileUtils.rm_f(config) if config
+  end
+
   def test_unreadable_agent_instructions_do_not_stop_an_update
     FileUtils.mkdir_p(Rails.root.join("AGENTS.md"))
     @setup.define_singleton_method(:say) { |text = "", *| puts text }
