@@ -68,7 +68,7 @@ end
 </div>
 
 
-<%= system_pagination(prev_path: systems_helpers_spacer_path, prev_text: "Email Spacer", next_path: systems_helpers_railsui_head_path, next_text: "Rails UI Head") %>
+<%= system_pagination(prev_path: systems_helpers_nav_link_path, prev_text: "Nav Link", next_path: systems_helpers_railsui_head_path, next_text: "Rails UI Head") %>
 
 <%= content_for :component_nav do %>
   <%= render layout: "railsui/shared/component_nav", locals: { title: "On this page" } do %>

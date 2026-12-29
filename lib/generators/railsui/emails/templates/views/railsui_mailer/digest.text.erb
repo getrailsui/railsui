@@ -1,0 +1,15 @@
+Your week in <%= email_app_name %>
+<%= @period %>
+
+<% @stats.each do |value, label, change| %>
+<%= label %>: <%= value %><%= " (#{change})" if change %>
+<% end %>
+
+Worth a look:
+<% @highlights.each do |item| %>
+- <%= item %>
+<% end %>
+
+Open <%= email_app_name %>: <%= @url %>
+
+You get this summary every Monday. Change how often in your notification settings.

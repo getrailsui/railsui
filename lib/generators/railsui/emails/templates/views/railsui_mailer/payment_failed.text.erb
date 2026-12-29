@@ -1,0 +1,9 @@
+Your payment didn't go through
+
+We couldn't charge <%= @amount %> to <%= @payment_method %> for your <%= @plan %> plan.
+
+This usually means the card expired or the bank declined it. We'll try again on <%= @retry_on %>. Update your payment method before then to keep your account active:
+
+<%= @update_url %>
+
+Already updated it? You can ignore this email.

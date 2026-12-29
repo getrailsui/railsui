@@ -33,7 +33,6 @@ module Railsui
     REPLACED = %w[
       app/views/rui
       app/views/layouts/rui
-      app/views/railsui_mailer
       app/assets/stylesheets/railsui
       app/assets/images/railsui
       app/javascript/controllers/railsui

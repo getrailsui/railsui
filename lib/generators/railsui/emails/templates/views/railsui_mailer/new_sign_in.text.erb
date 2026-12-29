@@ -1,0 +1,11 @@
+New sign-in to your account
+
+Hi <%= @name %>, your <%= email_app_name %> account was just signed in to from a device we haven't seen before.
+
+When: <%= @request[:time] %>
+Device: <%= @request[:device] %>
+Near: <%= @request[:location] %>
+IP address: <%= @request[:ip] %>
+
+If this was you, there's nothing to do. If not, review your sessions and change your password:
+<%= @review_url %>

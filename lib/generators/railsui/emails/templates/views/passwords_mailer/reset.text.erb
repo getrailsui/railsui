@@ -1,0 +1,7 @@
+Reset your password
+
+Someone asked to reset the password for <%= @user.email_address %>. If that was you, choose a new one here:
+
+<%= edit_password_url(@user.password_reset_token) %>
+
+This link expires in <%= distance_of_time_in_words(0, @user.password_reset_token_expires_in) %>. If you didn't ask for this, ignore this email.

@@ -1,0 +1,10 @@
+Your email address was changed
+
+Hi <%= @name %>, the email you sign in to <%= email_app_name %> with was changed. We're letting you know at your old address.
+
+Old email: <%= @old_email %>
+New email: <%= @new_email %>
+When: <%= @changed_at %>
+
+Didn't make this change? Contact us right away and we'll lock the account while we sort it out:
+<%= @support_url %>

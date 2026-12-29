@@ -17,9 +17,11 @@ module Railsui
         migrate_css_path_if_needed
 
         say "Updating Rails UI config", :yellow
-        # mailers
-        update_railsui_mailer_layout(@config.theme)
-        copy_sample_mailers(@config.theme)
+        # Emails belong to the app once added, so updates never overwrite them
+        unless File.exist?(Rails.root.join("config/railsui/email.yml"))
+          say "Rails UI has a new email system: 23 responsive emails with dark mode and Outlook support.", :yellow
+          say "Add it with `bin/rails generate railsui:emails`. It replaces app/mailers/railsui_mailer.rb and its views.", :yellow
+        end
 
         # Install dependencies based on build mode
         if @build_mode == "nobuild"

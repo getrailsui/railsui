@@ -1,0 +1,9 @@
+<% email_preheader "Your account is scheduled for deletion on #{@restore_until}." %>
+
+<%= email_heading "Your account will be deleted" %>
+<%= email_text "Hi #{@name}, you asked us to delete your #{email_app_name} account. You've been signed out everywhere." %>
+<%= email_callout tone: :info do %>
+  We'll keep your data until <strong><%= @restore_until %></strong> in case you change your mind. After that it's deleted for good and can't be recovered.
+<% end %>
+<%= email_button "Restore my account", @restore_url, variant: :secondary %>
+<%= email_text "Thanks for giving #{email_app_name} a try.", muted: true, margin: 0 %>

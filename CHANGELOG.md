@@ -5,6 +5,38 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+### Added
+
+- A new email system. `rails g railsui:emails` (run by the installer) adds 23
+  ready-made emails for accounts, billing, notifications and announcements, with
+  plain-text versions and previews at `/rails/mailers/railsui_mailer`. They use
+  tables and inline styles so they hold up in Gmail and Outlook on Windows, stack
+  on phones, and have a dark mode for Apple Mail, iOS Mail and Outlook.com. Every
+  email has a preheader, and buttons are fully clickable in Outlook.
+- `config/railsui/email.yml` sets the emails' colours for light and dark mode,
+  fonts, corner radius, logo and footer. The installer fills it in from the theme.
+- `email_*` helpers for building your own emails, available in every mailer:
+  headings, text, buttons, callouts, one-time codes, label and value rows, line
+  items with totals, columns, stats, lists, a usage bar, quotes, images, dividers
+  and a fallback link. Use the layout with `layout "railsui/email"`.
+- Themed views for Devise's five emails when the app uses Devise, and for the
+  password reset email from `rails generate authentication`.
+- Mailers > Templates and Mailers > Components in the Rails UI docs show every
+  email and component as the app renders them.
+
+### Changed
+
+- `rails g railsui:update` no longer overwrites the mailer layout and sample
+  emails, which now belong to the app. Apps installed before can switch with
+  `rails g railsui:emails`; it replaces `app/mailers/railsui_mailer.rb` and its
+  views. Templates that use `email_action`, `email_callout` and `spacer` keep
+  working.
+
+### Removed
+
+- The per-theme `rui/railsui_mailer` layout and the minimal, promotion and
+  transactional samples, replaced by the email system.
+
 ## [3.7.0] - 2026-12-26
 
 ### Changed

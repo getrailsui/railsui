@@ -1,0 +1,12 @@
+Invoice <%= @number %>
+
+Here's your invoice from <%= email_app_name %>. <%= @amount_due %> is due on <%= @due_on %>.
+
+<% @items.each do |item| %>
+<%= item[:name] %><%= " (#{item[:detail]})" if item[:detail].present? %>: <%= item[:amount] %>
+<% end %>
+<% @totals.each do |label, amount| %>
+<%= label %>: <%= amount %>
+<% end %>
+
+Pay online: <%= @pay_url %>

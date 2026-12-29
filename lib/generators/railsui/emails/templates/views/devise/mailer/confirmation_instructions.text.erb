@@ -1,0 +1,7 @@
+Confirm your email
+
+Confirm <%= @email %> to finish setting up your <%= email_app_name %> account:
+
+<%= confirmation_url(@resource, confirmation_token: @token) %>
+
+If you didn't create an account, you can ignore this email.

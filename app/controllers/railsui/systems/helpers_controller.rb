@@ -3,10 +3,17 @@ require_dependency "railsui/application_controller"
 module Railsui
   module Systems
     class HelpersController < ApplicationController
-      pages = %w[overview nav_link email_action email_callout spacer demo_avatar railsui_head]
+      pages = %w[overview nav_link demo_avatar railsui_head]
 
       pages.each do |page|
         define_method(page) do
+        end
+      end
+
+      # The email helpers moved to Mailers > Components
+      %w[email_action email_callout spacer].each do |page|
+        define_method(page) do
+          redirect_to systems_mailers_components_path, status: :moved_permanently
         end
       end
 

@@ -1,0 +1,69 @@
+# How every Rails UI email looks. Used by the layout in
+# app/views/layouts/railsui/email.html.erb and the email_* helpers.
+# Changes apply to the next email rendered; no restart needed.
+#
+# Keep colours as hex: some email clients don't understand anything else.
+
+# Fonts. Many clients (Outlook on Windows, Gmail) ignore web fonts and use the
+# next font in the list, so always end with safe system fonts.
+font_family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+heading_font_family: 
+mono_font_family: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+web_font_url: 
+
+width: 600          # the email's width in pixels on large screens
+radius: 8          # corner radius of the card, in pixels
+button_radius: 6    # corner radius of buttons, in pixels
+
+logo:
+  url:              # an absolute URL, or an asset path when config.action_mailer.asset_host is set
+  dark_url:         # optional version for dark mode
+  width: 40
+  height: 40
+  alt:
+  align: left       # left, center or right; the footer follows it
+
+company:
+  name:             # defaults to application_name in config/railsui.yml
+  address:          # a postal address, which the CAN-SPAM Act requires in marketing email
+  links: []         # e.g. [{ label: "Help", url: "https://example.com/help" }]
+
+light:
+  background: "#f5f5f5"
+  card: "#ffffff"
+  border: "#e5e5e5"
+  heading: "#171717"
+  text: "#404040"
+  muted: "#737373"
+  link: "#171717"
+  subtle: "#f5f5f5"
+  primary: "#171717"
+  primary_text: "#ffffff"
+  secondary: "#ffffff"
+  secondary_text: "#171717"
+  secondary_border: "#d4d4d4"
+  info:    { background: "#f5f5f5", border: "#d4d4d4", text: "#171717" }
+  success: { background: "#ecfdf5", border: "#a7f3d0", text: "#065f46" }
+  warning: { background: "#fffbeb", border: "#fde68a", text: "#92400e" }
+  danger:  { background: "#fef2f2", border: "#fecaca", text: "#991b1b" }
+
+# Used by Apple Mail, iOS Mail, Outlook.com and others that support dark mode.
+# Gmail's apps darken emails their own way and ignore these.
+dark:
+  background: "#0a0a0a"
+  card: "#171717"
+  border: "#404040"
+  heading: "#fafafa"
+  text: "#d4d4d4"
+  muted: "#a3a3a3"
+  link: "#fafafa"
+  subtle: "#262626"
+  primary: "#fafafa"
+  primary_text: "#171717"
+  secondary: "#262626"
+  secondary_text: "#fafafa"
+  secondary_border: "#525252"
+  info:    { background: "#262626", border: "#404040", text: "#e5e5e5" }
+  success: { background: "#022c22", border: "#065f46", text: "#a7f3d0" }
+  warning: { background: "#2a1d05", border: "#92400e", text: "#fde68a" }
+  danger:  { background: "#2a0a0a", border: "#991b1b", text: "#fecaca" }

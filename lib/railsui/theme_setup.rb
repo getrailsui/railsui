@@ -674,57 +674,6 @@ module Railsui
       end
     end
 
-    # Mailers
-    def generate_sample_mailers(theme)
-      say "Adding Rails UI mailers", :yellow
-
-      rails_command "generate mailer Railsui minimal promotion transactional"
-
-      combined_mailer_setup = <<-RUBY
-  layout "rui/railsui_mailer"
-  helper :application
-      RUBY
-
-      insert_into_file Rails.root.join("app/mailers/railsui_mailer.rb").to_s, combined_mailer_setup,
-                       after: "class RailsuiMailer < ApplicationMailer\n"
-
-      copy_sample_mailers(theme)
-    end
-
-    def copy_sample_mailers(theme)
-      source_directory = "themes/#{theme}/mail/railsui_mailer"
-      destination_directory = Rails.root.join("app/views/railsui_mailer")
-      directory source_directory, destination_directory, force: true
-    end
-
-    def update_railsui_mailer_layout(theme)
-      source_file = Rails.root.join("app/views/layouts/rui/railsui_mailer.html.erb")
-      remove_file source_file if File.exist?(source_file)
-
-      copy_file "themes/#{theme}/views/layouts/rui/railsui_mailer.html.erb", source_file, force: true
-    end
-
-    def update_application_helper
-      content = <<-RUBY
-  def spacer(amount = 16)
-    render "rui/shared/email_spacer", amount: amount
-  end
-
-  def email_action(action, url, options={})
-    align = options[:align] ||= "left"
-    theme = options[:theme] ||= "primary"
-    fullwidth = options[:fullwidth] ||= false
-    render "rui/shared/email_action", align: align, theme: theme, action: action, url: url, fullwidth: fullwidth
-  end
-
-  def email_callout(&block)
-    render "rui/shared/email_callout", block: block
-  end
-      RUBY
-
-      insert_into_file "#{Rails.root}/app/helpers/application_helper.rb", content, after: "module ApplicationHelper\n"
-    end
-
     # Routes
     # The instructions are an extra, so a problem with them must not stop the rest
     def write_agent_guide(theme, only_refresh: false)

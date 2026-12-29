@@ -1,0 +1,17 @@
+<% email_preheader @intro %>
+<% content_for :email_footer do %>You're getting this because you signed up for product news. <%= link_to "Unsubscribe", @unsubscribe_url, class: "rui-email-muted", style: "color:inherit;text-decoration:underline;" %>.<% end %>
+
+<% if @image_url.present? %>
+  <%= email_image @image_url, alt: @image_alt, width: email_theme.content_width, radius: 8 %>
+<% end %>
+<%= email_heading @title %>
+<%= email_text @intro %>
+<%= email_columns gap: 24 do |row| %>
+  <% @features.each do |feature| %>
+    <% row.column do %>
+      <%= email_heading feature[:title], level: 3 %>
+      <%= email_text feature[:body], size: :small %>
+    <% end %>
+  <% end %>
+<% end %>
+<%= email_button "See what's new", @url %>

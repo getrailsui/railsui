@@ -1,0 +1,11 @@
+Welcome to <%= email_app_name %>, <%= @name %>
+
+Your account is ready. Most teams are set up in about ten minutes. Here's where to start:
+
+<% @steps.each_with_index do |step, i| %>
+<%= i + 1 %>. <%= step %>
+<% end %>
+
+Open <%= email_app_name %>: <%= @url %>
+
+Questions along the way? Reply to this email and someone on our team will answer.

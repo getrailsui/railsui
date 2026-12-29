@@ -99,10 +99,8 @@ module Railsui
         # Install CSS dependencies (unified for both modes)
         install_css_dependencies
 
-        # mailers
-        update_application_helper
-        update_railsui_mailer_layout(@theme)
-        generate_sample_mailers(@theme)
+        # Emails: layout settings, ready-made mailer, previews, Devise views
+        generate "railsui:emails", "--theme=#{@theme}"
 
         # Install JS dependencies based on build mode
         if @build_mode == "nobuild"

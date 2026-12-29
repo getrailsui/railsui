@@ -1,0 +1,8 @@
+<% percent = (@used.to_f / @limit * 100).round %>
+<% email_preheader "You've used #{@used} of #{@limit} #{@resource.downcase} on #{@plan}." %>
+
+<%= email_heading "You've used #{percent}% of your #{@resource.downcase}" %>
+<%= email_text "Your #{@plan} plan includes #{@limit} #{@resource.downcase}, and your team has used #{@used}." %>
+<%= email_progress percent, tone: (percent >= 90 ? :warning : :primary) %>
+<%= email_text "When you reach the limit, you can still see everything, but you won't be able to add more until you upgrade or remove some." %>
+<%= email_button "Compare plans", @upgrade_url %>

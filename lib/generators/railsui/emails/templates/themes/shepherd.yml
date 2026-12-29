@@ -1,0 +1,69 @@
+# How every Rails UI email looks. Used by the layout in
+# app/views/layouts/railsui/email.html.erb and the email_* helpers.
+# Changes apply to the next email rendered; no restart needed.
+#
+# Keep colours as hex: some email clients don't understand anything else.
+
+# Fonts. Many clients (Outlook on Windows, Gmail) ignore web fonts and use the
+# next font in the list, so always end with safe system fonts.
+font_family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+heading_font_family: "Lexend, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+mono_font_family: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+web_font_url: "https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&display=swap"
+
+width: 600          # the email's width in pixels on large screens
+radius: 16          # corner radius of the card, in pixels
+button_radius: 999    # corner radius of buttons, in pixels
+
+logo:
+  url:              # an absolute URL, or an asset path when config.action_mailer.asset_host is set
+  dark_url:         # optional version for dark mode
+  width: 40
+  height: 40
+  alt:
+  align: left       # left, center or right; the footer follows it
+
+company:
+  name:             # defaults to application_name in config/railsui.yml
+  address:          # a postal address, which the CAN-SPAM Act requires in marketing email
+  links: []         # e.g. [{ label: "Help", url: "https://example.com/help" }]
+
+light:
+  background: "#fafafa"
+  card: "#ffffff"
+  border: "#e4e4e7"
+  heading: "#18181b"
+  text: "#3f3f46"
+  muted: "#71717a"
+  link: "#e11d48"
+  subtle: "#f4f4f5"
+  primary: "#e11d48"
+  primary_text: "#ffffff"
+  secondary: "#ffffff"
+  secondary_text: "#18181b"
+  secondary_border: "#d4d4d8"
+  info:    { background: "#fff1f2", border: "#fecdd3", text: "#9f1239" }
+  success: { background: "#ecfdf5", border: "#a7f3d0", text: "#065f46" }
+  warning: { background: "#fffbeb", border: "#fde68a", text: "#92400e" }
+  danger:  { background: "#fef2f2", border: "#fecaca", text: "#991b1b" }
+
+# Used by Apple Mail, iOS Mail, Outlook.com and others that support dark mode.
+# Gmail's apps darken emails their own way and ignore these.
+dark:
+  background: "#09090b"
+  card: "#18181b"
+  border: "#3f3f46"
+  heading: "#fafafa"
+  text: "#d4d4d8"
+  muted: "#a1a1aa"
+  link: "#fda4af"
+  subtle: "#27272a"
+  primary: "#f43f5e"
+  primary_text: "#ffffff"
+  secondary: "#27272a"
+  secondary_text: "#fafafa"
+  secondary_border: "#52525b"
+  info:    { background: "#4c0519", border: "#9f1239", text: "#fecdd3" }
+  success: { background: "#022c22", border: "#065f46", text: "#a7f3d0" }
+  warning: { background: "#2a1d05", border: "#92400e", text: "#fde68a" }
+  danger:  { background: "#2a0a0a", border: "#991b1b", text: "#fecaca" }

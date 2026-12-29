@@ -1,0 +1,7 @@
+<% email_preheader "Confirm #{@email} to finish setting up your account." %>
+
+<%= email_heading "Confirm your email" %>
+<%= email_text "Confirm #{@email} to finish setting up your #{email_app_name} account." %>
+<%= email_button "Confirm email address", confirmation_url(@resource, confirmation_token: @token) %>
+<%= email_text "If you didn't create an account, you can ignore this email.", muted: true, size: :small %>
+<%= email_fallback_link confirmation_url(@resource, confirmation_token: @token) %>

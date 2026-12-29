@@ -1,0 +1,7 @@
+<% email_preheader "Your trial ends #{@ends_on}. Pick a plan to keep your work." %>
+
+<%= email_heading "Your trial ends in #{@days_left}" %>
+<%= email_text "Hi #{@name}, your #{email_app_name} trial ends on #{@ends_on}. Choose a plan to keep everything you've set up. Your projects, teammates and settings carry over." %>
+<%= email_details [["Trial ends", @ends_on], ["Suggested plan", @plan]] %>
+<%= email_button "Choose a plan", @url %>
+<%= email_text "If you don't choose a plan, your account switches to read-only. Nothing is deleted.", muted: true, size: :small, margin: 0 %>

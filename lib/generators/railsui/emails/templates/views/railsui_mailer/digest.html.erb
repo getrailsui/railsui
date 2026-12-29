@@ -1,0 +1,14 @@
+<% email_preheader "Your week: #{@stats.map { |value, label, _| "#{value} #{label.downcase}" }.join(", ")}." %>
+<% content_for :email_footer, "You get this summary every Monday. Change how often in your notification settings." %>
+
+<%= email_heading "Your week in #{email_app_name}", level: 2 %>
+<%= email_text @period, muted: true, margin: 20 %>
+<%= email_columns do |row| %>
+  <% @stats.each do |value, label, change| %>
+    <% row.column do %><%= email_stat value, label, change: change %><% end %>
+  <% end %>
+<% end %>
+<%= email_divider %>
+<%= email_heading "Worth a look", level: 3 %>
+<%= email_list @highlights %>
+<%= email_button "Open #{email_app_name}", @url %>

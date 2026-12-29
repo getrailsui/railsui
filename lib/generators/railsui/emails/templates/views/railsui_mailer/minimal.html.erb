@@ -1,0 +1,7 @@
+<% email_preheader @preheader %>
+
+<%= email_heading @heading %>
+<%= email_text @body %>
+<% if @action_url.present? %>
+  <%= email_button @action_label, @action_url %>
+<% end %>

@@ -1,0 +1,6 @@
+<% email_preheader "#{@amount} is on its way back to #{@payment_method}." %>
+
+<%= email_heading "Your refund is on its way" %>
+<%= email_text "We've refunded #{@amount} to #{@payment_method}. It usually shows up in 5 to 10 business days, depending on your bank." %>
+<%= email_details [["Amount", @amount], ["Refunded to", @payment_method], ["For", @original_number], ["Refunded on", @refunded_on]] %>
+<%= email_text "Questions about this refund? Reply to this email.", muted: true, size: :small, margin: 0 %>

@@ -1,0 +1,7 @@
+<% email_preheader "#{@file_name} is ready to download." %>
+
+<%= email_heading "Your export is ready" %>
+<%= email_text "The export you asked for is ready." %>
+<%= email_details [["File", @file_name], ["Rows", @rows], ["Size", @size]] %>
+<%= email_button "Download", @url %>
+<%= email_text "The link expires in #{@expires_in} and only works when you're signed in.", muted: true, size: :small, margin: 0 %>
