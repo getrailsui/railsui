@@ -5,6 +5,8 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+## [3.10.0] - 2026-12-29
+
 ### Added
 
 - A new email system. `rails g railsui:emails` (run by the installer) adds 23
