@@ -159,6 +159,7 @@ module Railsui
           `bin/rails railsui:list icons arrow`.
         - #{controller_rule}
         - #{addon_rule}
+        - #{email_rule}
         - Don't add or edit files in these folders, because updating Rails UI replaces them:
           #{REPLACED.map { |folder| "`#{folder}`" }.join(", ")}.
 
@@ -214,6 +215,10 @@ module Railsui
           `bin/rails railsui:list form_builder` prints its methods.
         - Link to the app's routes, not `#` or the `rui_*` paths of the kit pages.
         - Check icon names with `bin/rails railsui:list icons NAME`.
+
+        ## Emails
+
+        #{email_rule} Keep the layout and the helpers they use, and change the text.
 
         ## 4. Check before you finish
 
@@ -305,6 +310,11 @@ module Railsui
         "Skip the `import` and `application.register` lines that some examples show."
     end
 
+    def email_rule
+      "For an email, start from the ready-made ones in `bin/rails railsui:list mailers`. " \
+        "If `app/views/railsui_mailer` is missing, run `rails g railsui:emails` first, then copy one there."
+    end
+
     def addon_rule
       missing = {"tables" => "railsui_tables", "charts" => "railsui_charts"}.reject { |_, name| library.addons.include?(name) }
       return "For data tables and charts, use the `railsui_table` and `railsui_chart` helpers." if missing.empty?
@@ -319,6 +329,7 @@ module Railsui
         section("pages", library.entries("pages").map { |entry| "- #{entry.name}: #{entry.note}" }),
         section("shared", grouped_names("shared"), "Render them as `rui/shared/NAME`."),
         section("layouts", [names("layouts")]),
+        section("mailers", grouped_names("mailers"), "`rails g railsui:emails` adds them to `app/views/railsui_mailer`."),
         section("controllers", [names("controllers")]),
         section("helpers", signatures("helpers") { |entry| !addon_helper?(entry) }),
         section("form_builder", [names("form_builder")]),

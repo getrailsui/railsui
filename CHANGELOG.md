@@ -5,6 +5,11 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+### Added
+
+- The rules, the skill and `llms.txt` from `rails g railsui:ai` point coding agents
+  to the ready-made emails, so a new email starts from one of them.
+
 ## [3.10.0] - 2026-12-29
 
 ### Added

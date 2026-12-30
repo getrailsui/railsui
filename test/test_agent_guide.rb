@@ -78,7 +78,16 @@ class TestAgentGuide < Minitest::Test
     assert_includes index, "--color-primary-*: 50, 100"
     assert_includes index, "`icon(name, options = {})`"
     assert_includes index, "The `railsui_charts` gem adds them."
+    assert_match(%r{^- railsui_mailer/: .*\bwelcome\b}, index)
+    assert_includes index, "`rails g railsui:emails` adds them"
     assert_operator index.bytesize, :<, 12_000
+  end
+
+  def test_rules_and_skill_point_to_the_emails
+    [guide.rules, guide.skill].each do |text|
+      assert_includes text, "bin/rails railsui:list mailers"
+      assert_includes text, "rails g railsui:emails"
+    end
   end
 
   def test_write_all_writes_every_file_once
