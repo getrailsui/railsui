@@ -43,6 +43,8 @@ module Railsui
     AGENTS = "AGENTS.md"
     CURSOR = ".cursor/rules/railsui.mdc"
     CLAUDE = ".claude/rules/railsui.md"
+    # Cursor reads skills from .claude/skills too
+    SKILL = ".claude/skills/railsui/SKILL.md"
     INDEX = "llms.txt"
 
     # The files that make an agent load the rules
@@ -165,6 +167,70 @@ module Railsui
       MARKDOWN
     end
 
+    # The steps to build a screen, where the rules only say what there is.
+    # Claude Code and Cursor load it when the user asks for UI.
+    def skill
+      <<~MARKDOWN
+        # Build a screen with Rails UI (#{@theme} app kit)
+
+        Use these steps for a new screen, or a form, modal or other part of one. The
+        aim is a screen that looks like it came with the kit.
+
+        ## 1. Start from a kit page
+
+        Don't start from a blank file. Pick the page closest to what was asked for and
+        print it, such as:
+
+        ```bash
+        bin/rails railsui:show pages/#{library.entries("pages").last.name}
+        ```
+
+        The pages of this kit:
+
+        #{library.entries("pages").map { |entry| "- #{entry.name}#{": #{entry.note}" if entry.note}" }.join("\n")}
+
+        Copy it into the app's own views, such as `app/views/projects/index.html.erb`.
+        Keep its structure and classes, and remove the sections that weren't asked for.
+
+        Kit pages set `content_for :header` and `content_for :body_classes`, which the
+        layouts in `app/views/layouts/rui` show. If the app's layout doesn't, move that
+        markup into the view or give the controller a layout that does.
+
+        ## 2. Add the parts it doesn't have
+
+        Search for each part and copy its source:
+
+        ```bash
+        bin/rails railsui:list modal
+        bin/rails railsui:show #{sample_component}
+        ```
+
+        Pages render partials from `rui/shared`. Render the same ones; don't copy them.
+
+        ## 3. Use the app's data
+
+        - Replace the sample text and lists with the app's records. Keep the markup.
+        - Build forms with `form_with(model: record, builder: Railsui::FormBuilder)`. It adds
+          the label, help text and errors, so don't write those by hand.
+          `bin/rails railsui:list form_builder` prints its methods.
+        - Link to the app's routes, not `#` or the `rui_*` paths of the kit pages.
+        - Check icon names with `bin/rails railsui:list icons NAME`.
+
+        ## 4. Check before you finish
+
+        - Every class is a Tailwind utility or is in `bin/rails railsui:list classes`.
+          Don't invent one.
+        - #{color_rule}
+        - Include `dark:` variants when the page you copied has them.
+        - #{controller_rule}
+        - Nothing was added to or changed in #{REPLACED.map { |folder| "`#{folder}`" }.join(", ")}.
+          Updating Rails UI replaces those folders.
+        - Open the screen in the browser if you can, and compare it with the kit page.
+
+        Run `rails g railsui:ai` to refresh this file.
+      MARKDOWN
+    end
+
     # Names only. The lookup commands print the source.
     def index
       <<~MARKDOWN
@@ -203,6 +269,12 @@ module Railsui
           ---
           paths:
           #{UI_FILES.map { |glob| "  - \"#{glob}\"" }.join("\n")}
+          ---
+        YAML
+        SKILL => [method(:skill), <<~YAML],
+          ---
+          name: railsui
+          description: Build or change a screen, page, form, modal or other UI in this Rails app with Rails UI. Use when asked for new UI, such as "add a settings page" or "build a projects index".
           ---
         YAML
         INDEX => [method(:index)]

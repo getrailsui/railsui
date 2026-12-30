@@ -12,6 +12,5 @@
   },
   "scripts": {
     "build:js": "esbuild app/javascript/*.* --bundle --sourcemap --outdir=app/assets/builds/railsui"
-  },
-  "devDependencies": {}
+  }
 }

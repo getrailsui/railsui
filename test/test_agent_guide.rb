@@ -53,7 +53,7 @@ class TestAgentGuide < Minitest::Test
     kits.each do |kit|
       install kit
       library = Railsui::Library.new(root: @root, theme: kit)
-      text = [guide(kit).content, guide(kit).rules, guide(kit).index].join("\n")
+      text = [guide(kit).content, guide(kit).rules, guide(kit).skill, guide(kit).index].join("\n")
       names = text.scan(/railsui:show ([a-z][\w\/-]+)/).flatten.uniq
 
       refute_empty names
@@ -85,7 +85,7 @@ class TestAgentGuide < Minitest::Test
     files = nil
     2.times { files = guide.write_all }
 
-    assert_equal %w[AGENTS.md .cursor/rules/railsui.mdc .claude/rules/railsui.md llms.txt], files
+    assert_equal %w[AGENTS.md .cursor/rules/railsui.mdc .claude/rules/railsui.md .claude/skills/railsui/SKILL.md llms.txt], files
     files.each { |file| assert_equal 1, read(file).scan(Railsui::AgentGuide::START).size, file }
     refute_path_exists @root.join("CLAUDE.md")
   end
@@ -98,6 +98,26 @@ class TestAgentGuide < Minitest::Test
     assert_equal false, cursor["alwaysApply"]
     assert_includes cursor["globs"].split(","), "app/views/**/*"
     assert_includes claude["paths"], "app/views/**/*"
+  end
+
+  def test_skill_starts_with_valid_frontmatter
+    guide.write_all
+    skill = frontmatter(".claude/skills/railsui/SKILL.md")
+
+    assert_equal "railsui", skill["name"]
+    assert_includes skill["description"], "settings page"
+  end
+
+  def test_skill_lists_the_pages_of_each_kit
+    kits.each do |kit|
+      install kit
+      library = Railsui::Library.new(root: @root, theme: kit)
+      skill = guide(kit).skill
+
+      assert_includes skill, "(#{kit} app kit)"
+      library.entries("pages").each { |entry| assert_includes skill, "- #{entry.name}", kit }
+    end
+    assert_includes guide("corgie").skill, "- chat_new: A new chat page"
   end
 
   def test_write_all_keeps_what_the_app_wrote
@@ -124,6 +144,7 @@ class TestAgentGuide < Minitest::Test
     refute_path_exists @root.join("AGENTS.md")
     assert_includes read("llms.txt"), "the shepherd app kit"
     assert_includes read(".claude/rules/railsui.md"), "(shepherd app kit)"
+    assert_includes read(".claude/skills/railsui/SKILL.md"), "- bookings: Bookings index"
   end
 
   def test_creates_both_files_once
