@@ -99,17 +99,6 @@ class TestThemeSetup < Minitest::Test
     assert_equal ["action_text:install", "bundle install"], commands.last(2)
   end
 
-  def test_sample_mailer_tests_do_not_look_for_text_the_emails_lack
-    minitest = in_app("test/mailers/railsui_mailer_test.rb", %(    assert_match "Hi", mail.body.encoded\n) * 3)
-    rspec = in_app("spec/mailers/railsui_mailer_spec.rb", %(      expect(mail.body.encoded).to match("Hi")\n))
-    @setup.update_sample_mailer_tests
-
-    assert_equal "    assert_predicate mail.body.encoded, :present?\n" * 3, minitest.read
-    assert_equal "      expect(mail.body.encoded).to be_present\n", rspec.read
-  ensure
-    FileUtils.rm_f([minitest, rspec].compact)
-  end
-
   def test_sets_a_mailer_host_for_tests_once
     config = in_app("config/environments/test.rb", "Rails.application.configure do\n  config.eager_load = false\nend\n")
     2.times { @setup.set_mailer_host_for_tests }

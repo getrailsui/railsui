@@ -1,0 +1,7 @@
+You've used <%= (@used.to_f / @limit * 100).round %>% of your <%= @resource.downcase %>
+
+Your <%= @plan %> plan includes <%= @limit %> <%= @resource.downcase %>, and your team has used <%= @used %>.
+
+When you reach the limit, you can still see everything, but you won't be able to add more until you upgrade or remove some.
+
+Compare plans: <%= @upgrade_url %>

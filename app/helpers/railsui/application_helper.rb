@@ -83,11 +83,6 @@ module Railsui
       content_tag tag.to_sym, text, id: id, class: "#{classes} tracking-[-0.025em]"
     end
 
-    def email_viewer(subject="A sample subject", variant: nil, &block)
-      variant ||= "gray" # Default to gray if no variant specified
-      render "railsui/shared/rui_email_preview", subject: subject, variant: variant, block: block, flush: true
-    end
-
     def box_label_classes(options={})
       "rounded-lg bg-white shadow-sm border border-slate-200 block select-none hover:shadow-none group bg-gradient-to-br from-white to-slate-50 dark:from-slate-700 dark:to-slate-800 dark:border-slate-600 dark:shadow-sm #{options[:offset] == false ? "px-4 pb-4 pt-1" : "p-4" }"
     end

@@ -1,0 +1,61 @@
+<% content_for :header_description do %>
+  <p>Every email in your app's <code>RailsuiMailer</code>, drawn with your <code>config/railsui/email.yml</code>.</p>
+<% end %>
+
+<%= render "railsui/shared/header" %>
+
+<div class="grid gap-8 lg:grid-cols-[12rem_minmax(0,1fr)] mb-16">
+  <nav aria-label="Emails" class="text-[14px]">
+    <% @templates.each do |group, names| %>
+      <p class="font-medium text-neutral-500 dark:text-neutral-400 mb-1 mt-4 first:mt-0"><%= group %></p>
+      <ul class="flex flex-wrap gap-1 lg:block lg:space-y-0.5">
+        <% names.each do |name| %>
+          <li>
+            <%= link_to name.humanize, systems_mailers_templates_path(email: name, width: params[:width], part: params[:part]),
+              aria: { current: (name == @email ? "page" : nil) },
+              class: "block rounded-md px-2 py-1 hover:bg-neutral-100 dark:hover:bg-neutral-800 #{name == @email ? 'bg-neutral-100 font-medium text-neutral-900 dark:bg-neutral-800 dark:text-white' : 'text-neutral-600 dark:text-neutral-300'}" %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </nav>
+
+  <div class="min-w-0">
+    <% if @missing || @error %>
+      <div class="rounded-lg border border-neutral-200 dark:border-neutral-700 p-6 prose prose-neutral dark:prose-invert">
+        <% if @error %>
+          <p><strong>This email didn't render:</strong> <code><%= @error.class %>: <%= @error.message.truncate(300) %></code></p>
+        <% else %>
+          <p>This app doesn't have Rails UI's emails yet. Add them with <code>bin/rails generate railsui:emails</code>, then reload this page.</p>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="min-w-0">
+          <p class="text-[15px] font-semibold text-neutral-900 dark:text-white truncate"><%= @mail.subject %></p>
+          <p class="text-[13px] text-neutral-500 dark:text-neutral-400">app/views/railsui_mailer/<%= @email %>.<%= @part %>.erb</p>
+        </div>
+        <div class="flex gap-2 text-[13px]">
+          <% [["Desktop", nil], ["Phone", "phone"]].each do |label, value| %>
+            <%= link_to label, systems_mailers_templates_path(email: @email, width: value, part: params[:part]),
+              class: "rounded-md border px-2.5 py-1 #{params[:width] == value ? 'border-neutral-900 dark:border-white font-medium' : 'border-neutral-200 dark:border-neutral-700'}" %>
+          <% end %>
+          <% [["HTML", nil], ["Text", "text"]].each do |label, value| %>
+            <%= link_to label, systems_mailers_templates_path(email: @email, width: params[:width], part: value),
+              class: "rounded-md border px-2.5 py-1 #{params[:part] == value ? 'border-neutral-900 dark:border-white font-medium' : 'border-neutral-200 dark:border-neutral-700'}" %>
+          <% end %>
+          <%= link_to "Open preview", "/rails/mailers/railsui_mailer/#{@email}", target: "_blank", class: "rounded-md border border-neutral-200 dark:border-neutral-700 px-2.5 py-1" %>
+        </div>
+      </div>
+
+      <% if @part == "text" %>
+        <pre class="rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-6 text-[13px] whitespace-pre-wrap"><%= @mail.text_part&.body&.decoded %></pre>
+      <% else %>
+        <div class="rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 p-3 overflow-x-auto">
+          <iframe title="<%= @mail.subject %>" srcdoc="<%= String.new((@mail.html_part || @mail).body.decoded) %>"
+            class="block mx-auto bg-white rounded-md" style="width: <%= @phone ? 390 : 720 %>px; max-width: 100%; height: 960px; border: 0;"></iframe>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+</div>

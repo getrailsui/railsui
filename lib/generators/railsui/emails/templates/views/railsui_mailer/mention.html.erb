@@ -1,0 +1,7 @@
+<% email_preheader "#{@author}: #{@comment.truncate(90)}" %>
+<% content_for :email_footer, "You're getting this because #{@author} mentioned you. Change which emails you get in your notification settings." %>
+
+<%= email_heading "#{@author} mentioned you", level: 2 %>
+<%= email_text "In #{@where}:", muted: true, margin: 8 %>
+<%= email_quote @comment %>
+<%= email_button "Reply", @url %>

@@ -1,0 +1,7 @@
+Your account is locked
+
+Your <%= email_app_name %> account was locked after too many unsuccessful sign-in attempts. Unlock it here:
+
+<%= unlock_url(@resource, unlock_token: @token) %>
+
+Wasn't you trying to sign in? Someone may be guessing your password. Unlock your account, then change it.

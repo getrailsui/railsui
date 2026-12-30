@@ -1,0 +1,7 @@
+<% email_preheader "Reset your #{email_app_name} password. The link expires in #{distance_of_time_in_words(0, @user.password_reset_token_expires_in)}." %>
+
+<%= email_heading "Reset your password" %>
+<%= email_text "Someone asked to reset the password for #{@user.email_address}. If that was you, choose a new one below." %>
+<%= email_button "Choose a new password", edit_password_url(@user.password_reset_token) %>
+<%= email_text "This link expires in #{distance_of_time_in_words(0, @user.password_reset_token_expires_in)}. If you didn't ask for this, ignore this email.", muted: true, size: :small %>
+<%= email_fallback_link edit_password_url(@user.password_reset_token) %>

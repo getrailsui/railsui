@@ -692,24 +692,6 @@ module Railsui
     end
 
     # Mailers
-    def generate_sample_mailers(theme)
-      say "Adding Rails UI mailers", :yellow
-
-      rails_command "generate mailer Railsui minimal promotion transactional"
-
-      combined_mailer_setup = <<-RUBY
-  layout "rui/railsui_mailer"
-  helper :application
-      RUBY
-
-      insert_into_file Rails.root.join("app/mailers/railsui_mailer.rb").to_s, combined_mailer_setup,
-                       after: "class RailsuiMailer < ApplicationMailer\n"
-
-      copy_sample_mailers(theme)
-      update_sample_mailer_tests
-      set_mailer_host_for_tests
-    end
-
     # The emails have links, which need a host. Rails sets one in new apps since 7.2.
     def set_mailer_host_for_tests
       file = Rails.root.join("config/environments/test.rb")
@@ -717,51 +699,6 @@ module Railsui
 
       setting = %(\n  config.action_mailer.default_url_options = { host: "www.example.com" }\n)
       file.write(file.read.sub(/^end\s*\z/) { "#{setting}end\n" })
-    end
-
-    # Rails generates tests that look for "Hi", which is not in the emails of the app kits
-    def update_sample_mailer_tests
-      {
-        "test/mailers/railsui_mailer_test.rb" => ['assert_match "Hi", mail.body.encoded', "assert_predicate mail.body.encoded, :present?"],
-        "spec/mailers/railsui_mailer_spec.rb" => ['expect(mail.body.encoded).to match("Hi")', "expect(mail.body.encoded).to be_present"]
-      }.each do |file, (generated, replacement)|
-        path = Rails.root.join(file)
-        path.write(path.read.gsub(generated, replacement)) if path.exist?
-      end
-    end
-
-    def copy_sample_mailers(theme)
-      source_directory = "themes/#{theme}/mail/railsui_mailer"
-      destination_directory = Rails.root.join("app/views/railsui_mailer")
-      directory source_directory, destination_directory, force: true
-    end
-
-    def update_railsui_mailer_layout(theme)
-      source_file = Rails.root.join("app/views/layouts/rui/railsui_mailer.html.erb")
-      remove_file source_file if File.exist?(source_file)
-
-      copy_file "themes/#{theme}/views/layouts/rui/railsui_mailer.html.erb", source_file, force: true
-    end
-
-    def update_application_helper
-      content = <<-RUBY
-  def spacer(amount = 16)
-    render "rui/shared/email_spacer", amount: amount
-  end
-
-  def email_action(action, url, options={})
-    align = options[:align] ||= "left"
-    theme = options[:theme] ||= "primary"
-    fullwidth = options[:fullwidth] ||= false
-    render "rui/shared/email_action", align: align, theme: theme, action: action, url: url, fullwidth: fullwidth
-  end
-
-  def email_callout(&block)
-    render "rui/shared/email_callout", block: block
-  end
-      RUBY
-
-      insert_into_file "#{Rails.root}/app/helpers/application_helper.rb", content, after: "module ApplicationHelper\n"
     end
 
     # Routes

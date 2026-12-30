@@ -1,0 +1,157 @@
+<%#
+  The layout every Rails UI email shares. Colours, fonts, logo and footer come
+  from config/railsui/email.yml. To change the structure itself, copy this file
+  to app/views/layouts/railsui/email.html.erb in your app and edit that copy.
+%>
+<% t = email_theme %>
+<% subject = message.subject.to_s %>
+<% company = t.company[:name].presence || Railsui.config.application_name %>
+<% pad = t.card_padding_x %>
+<% edge = t.flush? ? pad : 4 %>
+<!DOCTYPE html>
+<html lang="<%= I18n.locale %>" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="x-apple-disable-message-reformatting">
+  <meta name="format-detection" content="telephone=no, date=no, address=no, email=no, url=no">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title><%= subject %></title>
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
+  <style>table, td, div, p, a, h1, h2, h3, span { font-family: Arial, Helvetica, sans-serif !important; }</style>
+  <![endif]-->
+  <% if t[:web_font_url].present? %>
+  <!--[if !mso]><!--><link href="<%= t[:web_font_url] %>" rel="stylesheet" type="text/css"><!--<![endif]-->
+  <% end %>
+  <style>
+    :root { color-scheme: light dark; supported-color-schemes: light dark; }
+    body { margin: 0; padding: 0; width: 100%; word-spacing: normal; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; }
+    a[x-apple-data-detectors], #MessageViewBody a { color: inherit !important; text-decoration: none !important; font-size: inherit !important; font-family: inherit !important; font-weight: inherit !important; line-height: inherit !important; }
+    .rui-email-button:hover { opacity: .92; }
+
+    @media only screen and (max-width: <%= t.width + 40 %>px) {
+      .rui-email-outer { padding: 16px 8px 24px !important; }
+      <% if t.flush? %>
+      .rui-email-card { padding: 8px 8px 0 !important; }
+      <% else %>
+      .rui-email-card { padding: 28px 20px 12px !important; }
+      .rui-email-banner { padding: 20px !important; }
+      <% end %>
+      .rui-email-column { display: block !important; max-width: 100% !important; margin-right: 0 !important; margin-bottom: 8px !important; }
+      .rui-email-heading-1 { font-size: 23px !important; line-height: 30px !important; }
+      .rui-email-full-mobile { display: block !important; width: 100% !important; }
+    }
+
+    <%
+      dark = ->(selectors, rules) {
+        body = rules.map { |k, v| "#{k}: #{v} !important;" }.join(" ")
+        list = Array(selectors)
+        [list.join(", ") + " { #{body} }",
+         list.map { |s| "[data-ogsc] #{s}" }.join(", ") + " { #{body} }"]
+      }
+      rules = []
+      rules += dark.call(%w[.rui-email-body .rui-email-bg], "background-color" => t.page(:dark))
+      rules += dark.call(".rui-email-banner", "background-color" => t.dark(:primary))
+      rules += dark.call(".rui-email-logo-banner", "color" => t.dark(:primary_text))
+      rules += dark.call(".rui-email-footer-rule", "border-color" => t.dark(:border))
+      rules += dark.call(".rui-email-card-table", "background-color" => t.dark(:card), "border-color" => t.dark(:border))
+      rules += dark.call(%w[.rui-email-heading .rui-email-logo-text], "color" => t.dark(:heading))
+      rules += dark.call(".rui-email-text", "color" => t.dark(:text))
+      rules += dark.call(".rui-email-muted", "color" => t.dark(:muted))
+      rules += dark.call(".rui-email-link", "color" => t.dark(:link))
+      rules += dark.call(%w[.rui-email-row .rui-email-divider], "border-color" => t.dark(:border))
+      rules += dark.call(".rui-email-code", "background-color" => t.dark(:card), "border-color" => t.dark(:border), "color" => t.dark(:heading))
+      rules += dark.call(".rui-email-code-digits", "color" => t.dark(:heading))
+      rules += dark.call(".rui-email-button", "background-color" => t.dark(:primary), "border-color" => t.dark(:primary), "color" => t.dark(:primary_text))
+      rules += dark.call(".rui-email-button-secondary", "background-color" => t.dark(:secondary), "border-color" => t.dark(:secondary_border), "color" => t.dark(:secondary_text))
+      Railsui::EmailHelper::TONES.each do |tone|
+        rules += dark.call(".rui-email-callout-#{tone}", "background-color" => t.dark(tone, :background), "border-color" => t.dark(tone, :border))
+        rules += dark.call(".rui-email-callout-#{tone}-text", "color" => t.dark(tone, :text))
+      end
+    %>
+    @media (prefers-color-scheme: dark) {
+      .rui-email-logo-light { display: none !important; }
+      .rui-email-logo-dark { display: block !important; max-height: none !important; overflow: visible !important; }
+      <%= rules.each_slice(2).map(&:first).join("\n      ").html_safe %>
+    }
+    <%= rules.each_slice(2).map(&:last).join("\n    ").html_safe %>
+  </style>
+</head>
+<body class="rui-email-body" style="margin:0;padding:0;word-spacing:normal;background-color:<%= t.page(:light) %>;">
+  <div role="article" aria-roledescription="email" aria-label="<%= subject %>" lang="<%= I18n.locale %>" style="text-size-adjust:100%;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+    <% if content_for?(:email_preheader) %>
+      <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;font-size:1px;line-height:1px;color:<%= t.page(:light) %>;">
+        <%= yield :email_preheader %>
+        <%# Padding so inboxes don't fill the rest of the preview with the email's first lines %>
+        <%= ("&#8199;&#847; " * 90).html_safe %>
+      </div>
+    <% end %>
+
+    <table role="presentation" class="rui-email-bg" width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color:<%= t.page(:light) %>;">
+      <tr>
+        <td align="center" class="rui-email-outer" style="padding:32px 16px 40px;">
+          <!--[if mso]><table role="presentation" align="center" width="<%= t.width %>" border="0" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+          <div class="rui-email-container" style="max-width:<%= t.width %>px;margin:0 auto;">
+
+            <% unless t.banner? %>
+              <%= presentation_table(content_tag(:tr, content_tag(:td, email_logo, align: t.logo[:align], style: "padding:0 #{edge}px #{t.flush? ? 16 : 24}px;")), width: "100%") %>
+            <% end %>
+
+            <% if t.flush? %>
+            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+            <% else %>
+            <table role="presentation" class="rui-email-card-table" width="100%" border="0" cellpadding="0" cellspacing="0" style="background-color:<%= t.light(:card) %>;border:1px solid <%= t.light(:border) %>;border-radius:<%= t.radius %>px;border-collapse:separate;">
+            <% end %>
+              <% if t.banner? %>
+              <tr>
+                <td class="rui-email-banner" align="<%= t.logo[:align] %>" bgcolor="<%= t.light(:primary) %>" style="padding:24px <%= pad %>px;background-color:<%= t.light(:primary) %>;border-radius:<%= [t.radius - 1, 0].max %>px <%= [t.radius - 1, 0].max %>px 0 0;">
+                  <%= email_logo(banner: true) %>
+                </td>
+              </tr>
+              <% end %>
+              <tr>
+                <%# Every block ends with a 16px margin, so the bottom padding is 16px less %>
+                <td class="rui-email-card" style="padding:<%= t.flush? ? 8 : t.card_padding %>px <%= pad %>px <%= t.flush? ? 0 : t.card_padding - 16 %>px;font-family:<%= t.font %>;font-size:16px;line-height:26px;color:<%= t.light(:text) %>;text-align:left;">
+                  <%= yield %>
+                </td>
+              </tr>
+            </table>
+
+            <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0">
+              <% if t.flush? %>
+              <tr>
+                <td style="padding:16px <%= edge %>px 0;">
+                  <div class="rui-email-footer-rule" style="border-top:1px solid <%= t.light(:border) %>;font-size:0;line-height:0;">&nbsp;</div>
+                </td>
+              </tr>
+              <% end %>
+              <tr>
+                <td align="<%= t.logo[:align] %>" style="padding:<%= t.flush? ? 8 : 24 %>px <%= edge %>px 0;font-family:<%= t.font %>;font-size:13px;line-height:20px;">
+                  <% if content_for?(:email_footer) %>
+                    <%= email_text(yield(:email_footer), muted: true, size: :small, align: t.logo[:align], margin: 12) %>
+                  <% end %>
+                  <% links = Array(t.company[:links]).select { |l| l.is_a?(Hash) && l[:label].present? && l[:url].present? } %>
+                  <% if links.any? %>
+                    <p class="rui-email-muted" style="margin:0 0 8px;font-family:<%= t.font %>;font-size:13px;line-height:20px;color:<%= t.light(:muted) %>;">
+                      <%= safe_join(links.map { |l| link_to(l[:label], l[:url], class: "rui-email-muted", style: "color:#{t.light(:muted)};text-decoration:underline;") }, " · ") %>
+                    </p>
+                  <% end %>
+                  <p class="rui-email-muted" style="margin:0;font-family:<%= t.font %>;font-size:13px;line-height:20px;color:<%= t.light(:muted) %>;">
+                    <%= company %><% if t.company[:address].present? %> · <%= t.company[:address] %><% end %>
+                  </p>
+                </td>
+              </tr>
+            </table>
+
+          </div>
+          <!--[if mso]></td></tr></table><![endif]-->
+        </td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>

@@ -1,0 +1,7 @@
+<% email_preheader "Invoice #{@number} for #{@amount_due} is due #{@due_on}." %>
+
+<%= email_heading "Invoice #{@number}" %>
+<%= email_text "Here's your invoice from #{email_app_name}. #{@amount_due} is due on #{@due_on}." %>
+<%= email_line_items @items, totals: @totals %>
+<%= email_button "Pay #{@amount_due}", @pay_url %>
+<%= email_text "Paying by bank transfer? The invoice has our details.", muted: true, size: :small, margin: 0 %>

@@ -1,0 +1,11 @@
+<% email_preheader "The email on your #{email_app_name} account is changing." %>
+
+<%= email_heading "Your email is changing" %>
+<% if @resource.try(:unconfirmed_email?) %>
+  <%= email_text "We're letting you know at #{@email} that your account's email is being changed to #{@resource.unconfirmed_email}." %>
+<% else %>
+  <%= email_text "We're letting you know at #{@email} that your account's email was changed to #{@resource.email}." %>
+<% end %>
+<%= email_callout tone: :warning do %>
+  <strong>Didn't make this change?</strong> Reply to this email right away and we'll help secure your account.
+<% end %>

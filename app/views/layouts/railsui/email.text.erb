@@ -1,0 +1,8 @@
+<%= yield %>
+<% company = email_theme.company[:name].presence || Railsui.config.application_name %>
+
+--
+<%= company %><% if email_theme.company[:address].present? %>, <%= email_theme.company[:address] %><% end %>
+<% if content_for?(:email_footer_text) %>
+<%= yield :email_footer_text %>
+<% end %>

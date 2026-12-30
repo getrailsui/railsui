@@ -77,6 +77,9 @@ Railsui::Engine.routes.draw do
 
     namespace :mailers do
       get :overview
+      get :templates
+      get :components
+      # Pages from before the email system, kept so old links still land somewhere
       get :devise
       get :layout
       get :minimal

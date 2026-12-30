@@ -1,0 +1,7 @@
+<% email_preheader "Your #{@plan} plan is cancelled. You have access until #{@access_until}." %>
+
+<%= email_heading "Your subscription is cancelled" %>
+<%= email_text "Your #{@plan} plan won't renew. You can keep using everything until #{@access_until}, and you won't be charged again." %>
+<%= email_button "Resubscribe", @resubscribe_url, variant: :secondary %>
+<%= email_divider %>
+<%= email_text "What could we have done better? Reply to this email. We read every answer.", muted: true, margin: 0 %>

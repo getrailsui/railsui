@@ -1,0 +1,12 @@
+<%= @title %>
+
+<%= @intro %>
+
+<% @features.each do |feature| %>
+<%= feature[:title] %>
+<%= feature[:body] %>
+
+<% end %>
+See what's new: <%= @url %>
+
+You're getting this because you signed up for product news. Unsubscribe: <%= @unsubscribe_url %>

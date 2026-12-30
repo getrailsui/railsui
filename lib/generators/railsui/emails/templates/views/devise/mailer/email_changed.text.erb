@@ -1,0 +1,9 @@
+Your email is changing
+
+<% if @resource.try(:unconfirmed_email?) %>
+We're letting you know at <%= @email %> that your account's email is being changed to <%= @resource.unconfirmed_email %>.
+<% else %>
+We're letting you know at <%= @email %> that your account's email was changed to <%= @resource.email %>.
+<% end %>
+
+Didn't make this change? Reply to this email right away and we'll help secure your account.

@@ -1,0 +1,7 @@
+<% email_preheader "#{@plan} renews on #{@renews_on} for #{@amount}." %>
+
+<%= email_heading "Your plan renews soon" %>
+<%= email_text "Your #{@plan} plan renews automatically on #{@renews_on}. There's nothing you need to do." %>
+<%= email_details [["Plan", @plan], ["Renews on", @renews_on], ["Amount", @amount], ["Payment method", @payment_method]] %>
+<%= email_button "Manage billing", @manage_url, variant: :secondary %>
+<%= email_text "Want to change plans or cancel? Do it before #{@renews_on} and you won't be charged.", muted: true, size: :small, margin: 0 %>

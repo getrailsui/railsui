@@ -1,0 +1,46 @@
+<% content_for :header_description do %>
+  <p>The building blocks of Rails UI's emails. Each helper writes table markup with its styles inline, so it holds up in Gmail and Outlook.</p>
+<% end %>
+
+<%= render "railsui/shared/header" %>
+
+<p class="text-neutral-600 dark:text-neutral-300 text-[15px] leading-relaxed max-w-2xl mb-4">
+  Use them in any mailer view that uses <code class="font-mono text-[13px] text-neutral-900 dark:text-white">layout "railsui/email"</code>. Colours, fonts and corners come from <code class="font-mono text-[13px] text-neutral-900 dark:text-white">config/railsui/email.yml</code>, so the previews below show your settings.
+</p>
+
+<% @components.each do |c| %>
+  <section id="email-<%= c[:id] %>" class="py-8 border-b border-neutral-200/70 dark:border-neutral-700/80 last:border-0 scroll-mt-20">
+    <%= heading text: c[:name], class: "text-neutral-900 text-xl font-semibold dark:text-white scroll-mt-20 tracking-tight relative" %>
+    <p class="mt-1 mb-5 text-neutral-600 dark:text-neutral-300 text-[15px] leading-relaxed max-w-2xl"><%= c[:about] %></p>
+
+    <% if c[:html] %>
+      <div class="rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden">
+        <iframe title="<%= c[:name] %> preview" srcdoc="<%= c[:html] %>" loading="lazy" class="block w-full" style="height: 160px; border: 0;" onload="this.style.height = '0'; this.style.height = this.contentDocument.documentElement.scrollHeight + 'px'"></iframe>
+      </div>
+    <% end %>
+
+    <% content_for :erb, c[:code], flush: true %>
+    <div class="mt-4">
+      <%= render_snippet(active_tab: "erb", erb_filename: ".html.erb") %>
+    </div>
+
+    <dl class="mt-5 text-[14px] leading-relaxed" style="display: grid; grid-template-columns: max-content 1fr; column-gap: 24px; row-gap: 6px;">
+      <% c[:options].each do |name, desc| %>
+        <dt class="font-mono text-[13px] text-neutral-900 dark:text-white pt-px"><%= name %></dt>
+        <dd class="text-neutral-600 dark:text-neutral-300"><%= desc %></dd>
+      <% end %>
+    </dl>
+  </section>
+<% end %>
+
+<p class="mt-8 text-[14px] text-neutral-500 dark:text-neutral-400"><code class="font-mono text-[13px]">email_action</code> and <code class="font-mono text-[13px]">spacer</code> from earlier versions still work.</p>
+
+<%= system_pagination(prev_path: systems_mailers_templates_path, prev_text: "Templates", next_path: systems_helpers_overview_path, next_text: "Helpers") %>
+
+<%= content_for :component_nav do %>
+  <%= render layout: "railsui/shared/component_nav", locals: { title: "On this page" } do %>
+    <% @components.each do |c| %>
+      <%= component_link c[:name], "#email-#{c[:id]}" %>
+    <% end %>
+  <% end %>
+<% end %>

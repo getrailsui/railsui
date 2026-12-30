@@ -1,0 +1,7 @@
+<% email_preheader "New sign-in from #{@request[:device]} near #{@request[:location]}." %>
+
+<%= email_heading "New sign-in to your account" %>
+<%= email_text "Hi #{@name}, your #{email_app_name} account was just signed in to from a device we haven't seen before." %>
+<%= email_details [["When", @request[:time]], ["Device", @request[:device]], ["Near", @request[:location]], ["IP address", @request[:ip]]] %>
+<%= email_text "If this was you, there's nothing to do. If not, review your sessions and change your password." %>
+<%= email_button "Review activity", @review_url %>

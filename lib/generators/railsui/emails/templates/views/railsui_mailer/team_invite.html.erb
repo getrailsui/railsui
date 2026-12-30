@@ -1,0 +1,8 @@
+<% email_preheader "#{@inviter} invited you to join #{@team} on #{email_app_name}." %>
+
+<%= email_heading "Join #{@team} on #{email_app_name}" %>
+<%= email_text "#{@inviter} invited you to work together in #{email_app_name}." %>
+<%= email_details [["Team", @team], ["Invited by", @inviter], ["Your role", @role]] %>
+<%= email_button "Accept invitation", @url %>
+<%= email_text "The invitation expires in #{@expires_in}. If you weren't expecting it, you can ignore this email.", muted: true, size: :small %>
+<%= email_fallback_link @url %>

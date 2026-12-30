@@ -1,0 +1,7 @@
+<% email_preheader "#{@code} is your #{email_app_name} sign-in code." %>
+
+<%= email_heading "Your sign-in code" %>
+<%= email_text "Enter this code where you're signing in." %>
+<%= email_code @code, note: "Expires in #{@expires_in}" %>
+<%= email_details [["Requested", @request[:time]], ["Device", @request[:device]], ["Near", @request[:location]]] %>
+<%= email_text "Never share this code. #{email_app_name} will never ask you for it. If you didn't try to sign in, change your password.", muted: true, size: :small, margin: 0 %>

@@ -1,0 +1,18 @@
+Thanks for your payment
+
+Here's your receipt. You don't need to do anything else.
+
+Receipt: <%= @number %>
+Paid on: <%= @paid_on %>
+Payment method: <%= @payment_method %>
+
+<% @items.each do |item| %>
+<%= item[:name] %><%= " (#{item[:detail]})" if item[:detail].present? %>: <%= item[:amount] %>
+<% end %>
+<% @totals.each do |label, amount| %>
+<%= label %>: <%= amount %>
+<% end %>
+
+Download a PDF: <%= @receipt_url %>
+
+Questions about this charge? Reply to this email.

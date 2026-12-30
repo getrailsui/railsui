@@ -9,6 +9,7 @@ require "tmpdir"
 require "fileutils"
 require "rails"
 require "action_controller/railtie"
+require "action_mailer/railtie"
 require "propshaft"
 require "railsui"
 require "minitest/autorun"
@@ -19,6 +20,8 @@ class TestApp < Rails::Application
   config.eager_load = false
   config.logger = Logger.new(nil)
   config.secret_key_base = "test"
+  config.action_mailer.delivery_method = :test
+  config.action_mailer.default_url_options = { host: "example.com" }
 end
 
 Minitest.after_run { FileUtils.rm_rf(TestApp.root) }

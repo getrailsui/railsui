@@ -197,6 +197,24 @@ After installation, visit `localhost:3000/railsui` to configure:
 
 - **`config/railsui.yml`** - Main configuration
 - **`app/assets/stylesheets/railsui/theme.css`** - Color palette customization and Tailwind CSS configuration.
+- **`config/railsui/email.yml`** - Colours, fonts, logo and footer for emails.
+
+## Emails
+
+Rails UI adds 23 ready-made emails, for accounts, billing, notifications and announcements, built to hold up in Gmail, Outlook, Apple Mail and on phones, with a dark mode. The installer adds them; in an app installed before, run:
+
+```bash
+bin/rails generate railsui:emails
+```
+
+Preview them at `/rails/mailers/railsui_mailer`, and send one with its data as params:
+
+```ruby
+RailsuiMailer.with(to: user.email, name: user.first_name, url: edit_password_url(token), expires_in: "2 hours")
+  .password_reset.deliver_later
+```
+
+Build your own with `layout "railsui/email"` and the `email_*` helpers (`email_button`, `email_callout`, `email_line_items`, `email_columns` and more), which every mailer can use. When the app uses Devise, its emails are themed too. See **Mailers** in the Rails UI docs at `/railsui` for every template and component.
 
 **📚 For detailed configuration options, read the [configuration guide](CONFIGURATION.md)**
 

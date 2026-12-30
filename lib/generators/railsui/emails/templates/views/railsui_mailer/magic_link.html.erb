@@ -1,0 +1,8 @@
+<% email_preheader "Your sign-in link for #{email_app_name}. It works once and expires in #{@expires_in}." %>
+
+<%= email_heading "Sign in to #{email_app_name}" %>
+<%= email_text "Use the button below to sign in. The link works once and expires in #{@expires_in}." %>
+<%= email_button "Sign in", @url %>
+<%= email_details [["Requested", @request[:time]], ["Device", @request[:device]], ["Near", @request[:location]]] %>
+<%= email_text "If you didn't ask to sign in, you can ignore this email. Nobody can sign in without this link.", muted: true, size: :small %>
+<%= email_fallback_link @url %>

@@ -1,0 +1,8 @@
+<% email_preheader "Receipt #{@number}: #{@totals.last.last} paid on #{@paid_on}." %>
+
+<%= email_heading "Thanks for your payment" %>
+<%= email_text "Here's your receipt. You don't need to do anything else." %>
+<%= email_details [["Receipt", @number], ["Paid on", @paid_on], ["Payment method", @payment_method]] %>
+<%= email_line_items @items, totals: @totals %>
+<%= email_button "Download PDF", @receipt_url, variant: :secondary %>
+<%= email_text "Questions about this charge? Reply to this email.", muted: true, size: :small, margin: 0 %>

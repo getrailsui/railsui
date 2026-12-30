@@ -18,7 +18,7 @@ module Railsui
       "content" => "Typography, image and table examples",
       "scaffolds" => "CRUD view examples",
       "authentication" => "Sign in and account examples",
-      "mailers" => "Email examples",
+      "mailers" => "Ready-made emails, from `rails g railsui:emails`",
       "pages" => "Full page templates",
       "shared" => "Partials used by the pages",
       "layouts" => "Layouts used by the pages",
@@ -30,7 +30,7 @@ module Railsui
       "icons" => "Icons for the icon helper"
     }.freeze
 
-    DOCS = %w[components forms content scaffolds authentication mailers].freeze
+    DOCS = %w[components forms content scaffolds authentication].freeze
 
     # Separate gems, so an app has these helpers only when it bundles them
     ADDONS = %w[railsui_tables railsui_tables_pro railsui_charts railsui_charts_pro].freeze
@@ -150,6 +150,9 @@ module Railsui
     end
 
     def shared = views("shared", kit_path.join("views/rui/shared"))
+
+    # The same for every app kit: email.yml gives them the kit's look
+    def mailers = views("mailers", Railsui::Engine.root.join("lib/generators/railsui/emails/templates/views"))
 
     def layouts = views("layouts", kit_path.join("views/layouts/rui"))
 

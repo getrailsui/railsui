@@ -1,0 +1,9 @@
+Your sign-in code: <%= @code %>
+
+Enter this code where you're signing in. It expires in <%= @expires_in %>.
+
+Requested: <%= @request[:time] %>
+Device: <%= @request[:device] %>
+Near: <%= @request[:location] %>
+
+Never share this code. <%= email_app_name %> will never ask you for it. If you didn't try to sign in, change your password.

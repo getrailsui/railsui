@@ -1,0 +1,11 @@
+Sign in to <%= email_app_name %>
+
+Use this link to sign in. It works once and expires in <%= @expires_in %>:
+
+<%= @url %>
+
+Requested: <%= @request[:time] %>
+Device: <%= @request[:device] %>
+Near: <%= @request[:location] %>
+
+If you didn't ask to sign in, you can ignore this email. Nobody can sign in without this link.

@@ -20,6 +20,13 @@ module Railsui
       end
     end
 
+    # Email building blocks, for every mailer: Devise's, the app's own and Rails UI's
+    initializer "railsui.email_helper" do
+      ActiveSupport.on_load :action_mailer do
+        helper Railsui::EmailHelper
+      end
+    end
+
     initializer "railsui.setup" do |app|
       config.assets.precompile << "railsui_manifest.js" if Rails.env.development?
     end
