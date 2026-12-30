@@ -5,6 +5,8 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+## [3.10.1] - 2026-12-30
+
 ### Added
 
 - The rules, the skill and `llms.txt` from `rails g railsui:ai` point coding agents
