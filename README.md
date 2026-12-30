@@ -290,6 +290,8 @@ It works in new and existing apps. It writes these files:
 - `AGENTS.md`: the rules and classes of your app kit, for any agent
 - `.cursor/rules/railsui.mdc`: rules for Cursor
 - `.claude/rules/railsui.md`: rules for Claude Code
+- `.claude/skills/railsui/SKILL.md`: the steps to build a screen from a kit page, for Claude
+  Code and Cursor
 - `llms.txt`: an index of the components, pages, colors, controllers and helpers you have
 
 Commit them, so that your whole team gets the same rules. `llms.txt` is in the root of

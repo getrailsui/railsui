@@ -43,6 +43,14 @@ Notes start at 3.5.0. For older versions, see the
 - The per-theme `rui/railsui_mailer` layout and the minimal, promotion and
   transactional samples, replaced by the email system.
 
+## [3.9.0] - 2026-12-29
+
+### Added
+
+- `rails g railsui:ai` also writes a skill for Claude Code and Cursor. It gives
+  the steps to build a screen: start from the closest kit page, add components,
+  use the app's data, then check the classes and colors.
+
 ## [3.8.0] - 2026-12-29
 
 ### Added
