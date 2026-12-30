@@ -5,6 +5,8 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+## [3.9.0] - 2026-12-29
+
 ### Added
 
 - `rails g railsui:ai` also writes a skill for Claude Code and Cursor. It gives
