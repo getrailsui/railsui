@@ -1,40 +1,46 @@
 <% content_for :header_description do %>
-  <p>The building blocks of Rails UI's emails. Each one writes table markup with its styles inline, so it survives Gmail and Outlook.</p>
+  <p>The building blocks of Rails UI's emails. Each helper writes table markup with its styles inline, so it holds up in Gmail and Outlook.</p>
 <% end %>
 
 <%= render "railsui/shared/header" %>
 
-<div class="prose prose-neutral dark:prose-invert mb-8">
-  <p>The helpers are available in every mailer view. Colours and fonts come from <code>config/railsui/email.yml</code>. Below, each one is drawn with your theme and labelled with its name.</p>
-</div>
+<p class="text-neutral-600 dark:text-neutral-300 text-[15px] leading-relaxed max-w-2xl mb-4">
+  Use them in any mailer view that uses <code class="font-mono text-[13px] text-neutral-900 dark:text-white">layout "railsui/email"</code>. Colours, fonts and corners come from <code class="font-mono text-[13px] text-neutral-900 dark:text-white">config/railsui/email.yml</code>, so the previews below show your settings.
+</p>
 
-<div class="rounded-lg border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-900 p-3 mb-10 overflow-x-auto">
-  <iframe title="Email components" srcdoc="<%= String.new(@mail.body.decoded) %>" class="block mx-auto bg-white rounded-md" style="width: 720px; max-width: 100%; height: 1900px; border: 0;"></iframe>
-</div>
+<% @components.each do |c| %>
+  <section id="email-<%= c[:id] %>" class="py-8 border-b border-neutral-200/70 dark:border-neutral-700/80 last:border-0 scroll-mt-20">
+    <%= heading text: c[:name], class: "text-neutral-900 text-xl font-semibold dark:text-white scroll-mt-20 tracking-tight relative" %>
+    <p class="mt-1 mb-5 text-neutral-600 dark:text-neutral-300 text-[15px] leading-relaxed max-w-2xl"><%= c[:about] %></p>
 
-<div class="prose prose-neutral dark:prose-invert mb-16">
-  <table>
-    <thead><tr><th>Helper</th><th>What it's for</th></tr></thead>
-    <tbody>
-      <tr><td><code>email_preheader "text"</code></td><td>The line inboxes show after the subject. Call it once at the top.</td></tr>
-      <tr><td><code>email_heading "text", level: 1</code></td><td>Headings, levels 1 to 3.</td></tr>
-      <tr><td><code>email_text "text", muted: false, size: :base</code></td><td>Paragraphs. <code>size: :small</code> for fine print.</td></tr>
-      <tr><td><code>email_link "label", url</code></td><td>A link in the theme's link colour.</td></tr>
-      <tr><td><code>email_button "label", url, variant: :primary, align: "left", full_width: false</code></td><td>A button that's fully clickable in Outlook. <code>variant: :secondary</code> for a quieter one.</td></tr>
-      <tr><td><code>email_callout "text", tone: :info</code></td><td>A tinted box: <code>:info</code>, <code>:success</code>, <code>:warning</code> or <code>:danger</code>. Takes a block for richer content.</td></tr>
-      <tr><td><code>email_code "482 913", note: "Expires in 10 minutes"</code></td><td>A one-time code, large and spaced in a bordered box, with an optional <code>label:</code> above and <code>note:</code> below. It stays one string so copy and paste work.</td></tr>
-      <tr><td><code>email_details [["Label", "Value"]]</code></td><td>Label and value rows, such as a booking or a sign-in.</td></tr>
-      <tr><td><code>email_line_items items, totals: []</code></td><td>Receipts and invoices. The last total is drawn as the grand total.</td></tr>
-      <tr><td><code>email_columns { |row| row.column { } }</code></td><td>Columns that stack on phones, Outlook included.</td></tr>
-      <tr><td><code>email_stat "128", "Label", change: "+14%"</code></td><td>A figure with its label, for summaries.</td></tr>
-      <tr><td><code>email_list items, ordered: false</code></td><td>Bulleted or numbered lists that line up in every client.</td></tr>
-      <tr><td><code>email_progress 72, tone: :primary</code></td><td>A usage bar.</td></tr>
-      <tr><td><code>email_quote "text"</code></td><td>Someone else's words, such as a comment.</td></tr>
-      <tr><td><code>email_image src, alt:, width:</code></td><td>A responsive image. Needs a full URL.</td></tr>
-      <tr><td><code>email_divider</code>, <code>email_spacer 24</code></td><td>A rule, and vertical space every client respects.</td></tr>
-      <tr><td><code>email_fallback_link url</code></td><td>The link written out, for clients that block buttons.</td></tr>
-      <tr><td><code>content_for :email_footer</code></td><td>A note above the footer, such as why they got the email or how to unsubscribe.</td></tr>
-    </tbody>
-  </table>
-  <p><code>email_action</code> and <code>spacer</code> from earlier versions still work.</p>
-</div>
+    <% if c[:html] %>
+      <div class="rounded-xl border border-neutral-200 dark:border-neutral-700 overflow-hidden">
+        <iframe title="<%= c[:name] %> preview" srcdoc="<%= c[:html] %>" loading="lazy" class="block w-full" style="height: 160px; border: 0;" onload="this.style.height = '0'; this.style.height = this.contentDocument.documentElement.scrollHeight + 'px'"></iframe>
+      </div>
+    <% end %>
+
+    <% content_for :erb, c[:code], flush: true %>
+    <div class="mt-4">
+      <%= render_snippet(active_tab: "erb", erb_filename: ".html.erb") %>
+    </div>
+
+    <dl class="mt-5 text-[14px] leading-relaxed" style="display: grid; grid-template-columns: max-content 1fr; column-gap: 24px; row-gap: 6px;">
+      <% c[:options].each do |name, desc| %>
+        <dt class="font-mono text-[13px] text-neutral-900 dark:text-white pt-px"><%= name %></dt>
+        <dd class="text-neutral-600 dark:text-neutral-300"><%= desc %></dd>
+      <% end %>
+    </dl>
+  </section>
+<% end %>
+
+<p class="mt-8 text-[14px] text-neutral-500 dark:text-neutral-400"><code class="font-mono text-[13px]">email_action</code> and <code class="font-mono text-[13px]">spacer</code> from earlier versions still work.</p>
+
+<%= system_pagination(prev_path: systems_mailers_templates_path, prev_text: "Templates", next_path: systems_helpers_overview_path, next_text: "Helpers") %>
+
+<%= content_for :component_nav do %>
+  <%= render layout: "railsui/shared/component_nav", locals: { title: "On this page" } do %>
+    <% @components.each do |c| %>
+      <%= component_link c[:name], "#email-#{c[:id]}" %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -33,7 +33,9 @@ module Railsui
       end
 
       def components
-        @mail = Railsui::EmailDocsMailer.components
+        @components = Railsui::EmailDocsMailer::COMPONENTS.map do |c|
+          c[:code_only] ? c : c.merge(html: String.new(Railsui::EmailDocsMailer.snippet(c[:preview] || c[:code]).body.decoded))
+        end
       end
 
       %w[devise layout minimal promotion transactional].each do |page|

@@ -301,11 +301,19 @@ class TestEmailsGenerator < Minitest::Test
 end
 
 class TestEmailDocs < Minitest::Test
-  def test_components_page_email_uses_every_helper
-    html = Railsui::EmailDocsMailer.components.body.decoded
-
-    %w[rui-email-button rui-email-button-secondary rui-email-callout-info rui-email-code rui-email-column rui-email-divider].each do |klass|
-      assert_includes html, klass
-    end
+def test_every_component_on_the_docs_page_renders
+  Railsui::EmailDocsMailer::COMPONENTS.reject { |c| c[:code_only] }.each do |c|
+    html = Railsui::EmailDocsMailer.snippet(c[:preview] || c[:code]).body.decoded
+    assert_includes html, "<table", "#{c[:id]} drew nothing"
   end
+end
+
+def test_the_docs_page_covers_the_helpers
+  code = Railsui::EmailDocsMailer::COMPONENTS.map { |c| c[:code] }.join
+  %w[email_heading email_text email_link email_button email_fallback_link email_callout email_code email_details
+     email_line_items email_columns email_stat email_progress email_list email_quote email_image email_divider
+     email_spacer email_preheader email_footer].each do |helper|
+    assert_includes code, helper
+  end
+end
 end

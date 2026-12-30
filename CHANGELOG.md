@@ -26,8 +26,9 @@ Notes start at 3.5.0. For older versions, see the
   and a fallback link. Use the layout with `layout "railsui/email"`.
 - Themed views for Devise's five emails when the app uses Devise, and for the
   password reset email from `rails generate authentication`.
-- Mailers > Templates and Mailers > Components in the Rails UI docs show every
-  email and component as the app renders them.
+- Mailers > Templates in the Rails UI docs shows every email as the app renders
+  it. Mailers > Components shows each helper on its own, drawn with your
+  `email.yml`, with its code and options.
 
 ### Changed
 
