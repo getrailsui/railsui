@@ -5,6 +5,12 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+### Added
+
+- `rails g railsui:ai` also writes a skill for Claude Code and Cursor. It gives
+  the steps to build a screen: start from the closest kit page, add components,
+  use the app's data, then check the classes and colors.
+
 ## [3.8.0] - 2026-12-29
 
 ### Added
