@@ -5,6 +5,17 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+### Added
+
+- An MCP server for coding agents, `bin/rails railsui:mcp`. Agents in Claude Code,
+  Cursor, Codex and others can search Rails UI, read the source, see the kit's colors
+  and classes, and add a page or example with the partials, images and controllers it
+  needs. It needs the `mcp` gem in the development group. `rails g railsui:ai` sets it
+  up for Claude Code and Cursor when the app has it.
+- `rails g railsui:add NAME` copies a page, partial, layout, example or Stimulus
+  controller into the app with what it needs. Kit pages get their route back. Use
+  `--to` to copy into your own views, and `--pretend` to see the plan first.
+
 ## [3.10.1] - 2026-12-30
 
 ### Added

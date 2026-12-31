@@ -323,6 +323,41 @@ app. When a name fits more than one thing, `show` lists the choices. Add `--form
 `--format=html` to print one version of a component. There is no server to run, and
 they work without a database.
 
+### MCP server
+
+Rails UI includes an [MCP](https://modelcontextprotocol.io) server, so that agents can
+search, read and add Rails UI themselves. It runs in your app, reads only the gems you
+have installed and your own files, and never connects to anything. Add the `mcp` gem
+for development, then run the AI generator again:
+
+```bash
+bundle add mcp --group development
+bin/rails g railsui:ai
+```
+
+It adds the server to `.mcp.json` for Claude Code and `.cursor/mcp.json` for Cursor. For
+Codex, run `codex mcp add railsui -- bin/rails railsui:mcp`. The tools:
+
+- `railsui_search` and `railsui_show`: the same as `railsui:list` and `railsui:show`
+- `railsui_theme`: your app kit's colors, theme tokens and component classes
+- `railsui_plan_add`: what adding a page or example would change, without changing it
+- `railsui_add`: adds it, with the partials, images and Stimulus controllers it needs.
+  It never replaces a file of yours that differs unless you say so.
+
+### Add a page or example
+
+The add step also works from the command line:
+
+```bash
+bin/rails g railsui:add pages/pricing        # restore a kit page, with its route
+bin/rails g railsui:add pages/pricing --to app/views/marketing/pricing.html.erb
+bin/rails g railsui:add components/modal/base # becomes app/views/components/_modal_base.html.erb
+bin/rails g railsui:add pages/pricing --pretend # only show what it would do
+```
+
+A page copied with `--to` is yours: updating Rails UI won't change it. Add `--overwrite`
+to replace files that differ from Rails UI.
+
 ### Only AGENTS.md
 
 `bin/rails g railsui:agents` writes only `AGENTS.md`, and has `CLAUDE.md` import it. This is
