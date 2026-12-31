@@ -706,8 +706,22 @@ module Railsui
     def write_agent_guide(theme, only_refresh: false)
       guide = Railsui::AgentGuide.new(theme: theme)
       only_refresh ? guide.refresh : guide.write
+      # The MCP server goes with the instructions: apps that left those out don't get it
+      guide.write_mcp_configs.each { |file| say "✓ Added the Rails UI MCP server to #{file}", :green } if guide.mcp? && guide.installed?
     rescue Railsui::AgentGuide::Error, SystemCallError => e
       say "Skipped the instructions for coding agents: #{e.message}", :yellow
+    end
+
+    # The MCP server for coding agents (bin/rails railsui:mcp) needs the mcp gem. Only
+    # for development: it runs on the developer's machine, next to their agent.
+    def add_mcp_gem(bundle: false)
+      gemfile = Rails.root.join("Gemfile")
+      lockfile = Rails.root.join("Gemfile.lock")
+      return unless gemfile.exist?
+      return if gemfile.read.match?(/^\s*gem\s+["']mcp["']/) || (lockfile.exist? && lockfile.read.match?(/^    mcp \(/))
+
+      gem "mcp", group: :development
+      Bundler.with_original_env { run "bundle install" } if bundle
     end
 
     def copy_railsui_routes

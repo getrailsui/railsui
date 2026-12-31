@@ -124,6 +124,46 @@ class TestThemeSetup < Minitest::Test
     FileUtils.rm_rf(Rails.root.join("AGENTS.md"))
   end
 
+  def test_adds_the_mcp_gem_for_development_once
+    calls = record(:gem, :run)
+    gemfile = in_app("Gemfile", "source \"https://rubygems.org\"\n")
+
+    @setup.add_mcp_gem
+    assert_equal [[:gem, ["mcp", {group: :development}]]], calls
+
+    calls.clear
+    gemfile.write("gem \"mcp\", group: :development\n")
+    @setup.add_mcp_gem(bundle: true)
+    assert_empty calls
+  ensure
+    FileUtils.rm_f(gemfile) if gemfile
+  end
+
+  def test_bundles_the_mcp_gem_when_asked
+    calls = record(:gem, :run)
+    gemfile = in_app("Gemfile", "source \"https://rubygems.org\"\n")
+
+    @setup.add_mcp_gem(bundle: true)
+    assert_equal [:gem, :run], calls.map(&:first)
+  ensure
+    FileUtils.rm_f(gemfile) if gemfile
+  end
+
+  def test_writes_the_mcp_server_with_the_agent_instructions
+    stylesheets = Rails.root.join("app/assets/stylesheets/railsui")
+    FileUtils.mkdir_p(stylesheets.dirname)
+    FileUtils.cp_r(Railsui::Engine.root.join("lib/generators/railsui/install/templates/themes/hound/stylesheets/railsui"), stylesheets)
+    lockfile = in_app("Gemfile.lock", "GEM\n  specs:\n    mcp (1.15.0)\n")
+    record(:say)
+
+    @setup.write_agent_guide("hound")
+
+    assert_equal ["railsui:mcp"], JSON.parse(Rails.root.join(".mcp.json").read).dig("mcpServers", "railsui", "args")
+    assert Rails.root.join(".cursor/mcp.json").exist?
+  ensure
+    FileUtils.rm_rf([stylesheets, lockfile, *%w[AGENTS.md CLAUDE.md .mcp.json .cursor].map { |file| Rails.root.join(file) }].compact)
+  end
+
   def test_asks_for_a_flag_when_nobody_can_answer
     output, status = run_setup_check({}, input: "")
 
@@ -151,6 +191,13 @@ class TestThemeSetup < Minitest::Test
   end
 
   private
+
+  # Replaces generator actions with a log of their calls
+  def record(*names)
+    calls = []
+    names.each { |name| @setup.define_singleton_method(name) { |*args, **options| calls << [name, options.empty? ? args : [*args, options]] } }
+    calls
+  end
 
   def in_app(file, text)
     path = Rails.root.join(file)

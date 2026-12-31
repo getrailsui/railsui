@@ -79,6 +79,25 @@ module Railsui
       mcp? ? written + write_mcp_configs : written
     end
 
+    # Adds the server to each file and leaves the other servers in it alone
+    def write_mcp_configs
+      MCP_CONFIGS.filter_map do |file|
+        path = @root.join(file)
+        config = path.exist? ? JSON.parse(path.read) : {}
+        next unless config.is_a?(Hash)
+
+        servers = config["mcpServers"] ||= {}
+        next file if servers["railsui"] == MCP_SERVER
+
+        servers["railsui"] = MCP_SERVER
+        path.dirname.mkpath
+        path.write(JSON.pretty_generate(config) + "\n")
+        file
+      rescue JSON::ParserError
+        nil
+      end
+    end
+
     # The app bundles the mcp gem, which `bin/rails railsui:mcp` needs
     def mcp?
       read(@root.join("Gemfile.lock")).match?(/^    mcp \(/)
@@ -353,24 +372,6 @@ module Railsui
       MARKDOWN
     end
 
-    # Adds the server to each file and leaves the other servers in it alone
-    def write_mcp_configs
-      MCP_CONFIGS.filter_map do |file|
-        path = @root.join(file)
-        config = path.exist? ? JSON.parse(path.read) : {}
-        next unless config.is_a?(Hash)
-
-        servers = config["mcpServers"] ||= {}
-        next file if servers["railsui"] == MCP_SERVER
-
-        servers["railsui"] = MCP_SERVER
-        path.dirname.mkpath
-        path.write(JSON.pretty_generate(config) + "\n")
-        file
-      rescue JSON::ParserError
-        nil
-      end
-    end
 
     def controller_rule
       "The app already registers the controllers in `bin/rails railsui:list controllers`. " \

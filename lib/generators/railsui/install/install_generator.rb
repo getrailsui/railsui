@@ -8,7 +8,7 @@ module Railsui
       source_root File.expand_path("templates", __dir__)
 
       class_option :build, type: :boolean, default: false, desc: "Install with JS bundler (esbuild, bun, webpack, rollup)"
-      class_option :agents, type: :boolean, default: true, desc: "Add instructions for coding agents to AGENTS.md and CLAUDE.md"
+      class_option :agents, type: :boolean, default: true, desc: "Add instructions for coding agents to AGENTS.md and CLAUDE.md, and the Rails UI MCP server"
 
       def check_build_mode_requirements
         # If --build flag is used, verify jsbundling-rails is installed BEFORE doing anything
@@ -133,6 +133,9 @@ module Railsui
 
         # Copy bin/dev script
         copy_bin_dev
+
+        # For the MCP server, which goes with the instructions for coding agents
+        add_mcp_gem if options[:agents]
 
         # Run bundle install to ensure all gems are available
         say "Running bundle install...", :yellow
