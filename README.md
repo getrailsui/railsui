@@ -327,16 +327,22 @@ they work without a database.
 
 Rails UI includes an [MCP](https://modelcontextprotocol.io) server, so that agents can
 search, read and add Rails UI themselves. It runs in your app, reads only the gems you
-have installed and your own files, and never connects to anything. Add the `mcp` gem
-for development, then run the AI generator again:
+have installed and your own files, and never connects to anything.
+
+The installer sets it up: it adds the `mcp` gem to the development group and the server
+to `.mcp.json` for Claude Code and `.cursor/mcp.json` for Cursor. `rails g railsui:update`
+does the same in apps that have the instructions for coding agents. For Codex, run
+`codex mcp add railsui -- bin/rails railsui:mcp`. Install with `--no-agents` to leave out
+the instructions and the server.
+
+In an app installed before, add it yourself:
 
 ```bash
 bundle add mcp --group development
 bin/rails g railsui:ai
 ```
 
-It adds the server to `.mcp.json` for Claude Code and `.cursor/mcp.json` for Cursor. For
-Codex, run `codex mcp add railsui -- bin/rails railsui:mcp`. The tools:
+The tools:
 
 - `railsui_search` and `railsui_show`: the same as `railsui:list` and `railsui:show`
 - `railsui_theme`: your app kit's colors, theme tokens and component classes
