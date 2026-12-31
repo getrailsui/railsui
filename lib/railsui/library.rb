@@ -132,11 +132,12 @@ module Railsui
       }
     end
 
+    # The files the installer copies into an app for this kit
+    def kit_path = Railsui::Engine.root.join("lib/generators/railsui/install/templates/themes", @theme)
+
     private
 
     def docs_path = Railsui::Engine.root.join("app/views/railsui/themes", @theme)
-
-    def kit_path = Railsui::Engine.root.join("lib/generators/railsui/install/templates/themes", @theme)
 
     def examples(type)
       views(type, docs_path.join(type)).reject { |entry| entry.name.include?("tutorial/") || snippets(entry).empty? }

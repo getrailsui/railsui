@@ -229,6 +229,39 @@ class TestAgentGuide < Minitest::Test
     refute_path_exists @root.join("AGENTS.md")
   end
 
+  def test_adds_the_mcp_server_only_when_the_app_bundles_mcp
+    refute_includes guide.write_all, ".mcp.json"
+    refute_path_exists @root.join(".mcp.json")
+    refute_includes read("AGENTS.md"), "railsui_search"
+
+    @root.join("Gemfile.lock").write("GEM\n  specs:\n    mcp (1.15.0)\n")
+    @root.join(".cursor").mkpath
+    @root.join(".cursor/mcp.json").write(JSON.generate({"mcpServers" => {"other" => {"command" => "x"}}}))
+    written = guide.write_all
+
+    assert_includes written, ".mcp.json"
+    assert_equal({"command" => "bin/rails", "args" => ["railsui:mcp"]}, JSON.parse(read(".mcp.json")).dig("mcpServers", "railsui"))
+    cursor = JSON.parse(read(".cursor/mcp.json"))["mcpServers"]
+    assert_equal %w[other railsui], cursor.keys.sort
+    assert_includes read("AGENTS.md"), "railsui_plan_add"
+    assert_includes read(".claude/rules/railsui.md"), "codex mcp add railsui"
+  end
+
+  def test_leaves_an_mcp_config_it_cannot_read_alone
+    @root.join("Gemfile.lock").write("GEM\n  specs:\n    mcp (1.15.0)\n")
+    @root.join(".mcp.json").write("{ not json")
+
+    refute_includes guide.write_all, ".mcp.json"
+    assert_equal "{ not json", read(".mcp.json")
+  end
+
+  def test_theme_summary
+    text = guide.theme_summary
+
+    assert_includes text, "# Hound app kit"
+    assert_includes text, "btn-primary"
+  end
+
   def test_installed
     refute_predicate guide, :installed?
     @root.join("AGENTS.md").write("# My app\n")

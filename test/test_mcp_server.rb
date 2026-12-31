@@ -15,7 +15,7 @@ class TestMcpServer < TestLookupCommand
     replies = talk({method: "tools/list"})
 
     names = replies.last.dig("result", "tools").map { |tool| tool["name"] }
-    assert_equal %w[railsui_search railsui_show], names
+    assert_equal %w[railsui_search railsui_show railsui_theme railsui_plan_add railsui_add], names
   end
 
   def test_tells_the_agent_which_kit_the_app_uses
@@ -47,6 +47,35 @@ class TestMcpServer < TestLookupCommand
 
     missing = call("railsui_show", name: "zzzz-nothing")
     assert missing.dig("result", "isError")
+  end
+
+  def test_theme
+    text = text_of(call("railsui_theme"))
+
+    assert_includes text, "Hound app kit"
+    assert_includes text, "btn-primary"
+  end
+
+  def test_plans_then_adds
+    plan = text_of(call("railsui_plan_add", name: "pages/pricing"))
+    assert_includes plan, "create app/views/rui/pages/pricing.html.erb"
+    refute @app.join("app/views/rui/pages/pricing.html.erb").exist?
+
+    reply = call("railsui_add", name: "components/modal/base")
+    refute reply.dig("result", "isError"), text_of(reply)
+    assert_includes text_of(reply), "Done."
+    assert @app.join("app/views/components/_modal_base.html.erb").exist?
+
+    reply = call("railsui_add", name: "components/modal")
+    assert reply.dig("result", "isError")
+  end
+
+  def test_rules_and_prompt
+    rules = talk({method: "resources/read", params: {uri: "railsui://rules"}}).last
+    assert_includes rules.dig("result", "contents", 0, "text"), "Rails UI (hound app kit)"
+
+    prompt = talk({method: "prompts/get", params: {name: "build_screen", arguments: {request: "a projects index"}}}).last
+    assert_includes prompt.dig("result", "messages", 0, "content", "text"), "Build this: a projects index"
   end
 
   def test_stdout_holds_only_json

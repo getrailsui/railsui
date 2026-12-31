@@ -19,6 +19,7 @@ module Railsui
   autoload :FormBuilder, "railsui/form_builder"
   autoload :Library, "railsui/library"
   autoload :LibraryText, "railsui/library_text"
+  autoload :Installer, "railsui/installer"
   autoload :McpServer, "railsui/mcp_server"
   autoload :EmailTheme, "railsui/email_theme"
   autoload :EmailHelper, "railsui/email_helper"
@@ -56,10 +57,10 @@ module Railsui
   def self.theme_logo_url
     theme = Railsui.config.theme
     file_extension = if defined?(Rails.application) && Rails.application.config.action_mailer
-                       "png"
-                     else
-                       "svg"
-                     end
+      "png"
+    else
+      "svg"
+    end
     "https://f001.backblazeb2.com/file/railsui/themes/#{theme}/logo.#{file_extension}"
   end
 
