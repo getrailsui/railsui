@@ -11,7 +11,7 @@ module Rails
       def list(text = nil, *more)
         with_library do |library|
           if text.nil?
-            library.class::TYPES.map { |type, label| "#{type} (#{library.entries(type).size}): #{label}" }
+            Railsui::LibraryText.overview(library)
               .push("", "List one: bin/rails railsui:list components", "Search:   bin/rails railsui:list modal")
           else
             type = library.class::TYPES.key?(text)
@@ -39,6 +39,17 @@ module Rails
         end
       end
 
+      desc "mcp", "Run an MCP server over stdio, so coding agents can search and read Rails UI"
+      def mcp
+        require_application!
+        theme = Railsui::Configuration.load!.theme
+        fail_with("Rails UI is not installed in this app yet. Run `rails railsui:install` first.") if theme.blank?
+
+        Railsui::McpServer.run(Railsui::Library.new(theme: theme))
+      rescue LoadError => e
+        fail_with(e.message)
+      end
+
       private
 
       def with_library
@@ -52,40 +63,12 @@ module Rails
         exit(0)
       end
 
-      def lines(entries)
-        entries.map do |entry|
-          note = entry.note.presence
-          next entry.id unless note
-
-          note.start_with?("(") ? "#{entry.id}#{note}" : "#{entry.id}: #{note}"
-        end
-      end
+      def lines(entries) = Railsui::LibraryText.lines(entries)
 
       def source(library, entry)
-        return [entry.source, *examples_of(library, entry)] unless library.example?(entry)
-
-        snippets = library.snippets(entry)
-        if options[:format]
-          formats = snippets.map(&:first).uniq
-          snippets = snippets.select { |format, _, _| format == options[:format] }
-          fail_with("#{entry.id} has no #{options[:format]}. It has: #{formats.join(", ")}.") if snippets.empty?
-        end
-
-        missing = library.missing_controllers(snippets)
-        notes = missing.map { |name| "Note: this app has no #{name.inspect} Stimulus controller. Add one, or leave it out." }
-
-        notes + snippets.flat_map do |format, heading, code|
-          broken = format == "erb" && !library.valid_erb?(code)
-          title = [entry.id, heading, format].compact.join(" | ")
-          ["=== #{title} ===", *("Note: this ERB has a syntax error. Fix it, or use the HTML." if broken), code, ""]
-        end
-      end
-
-      def examples_of(library, entry)
-        return [] unless entry.type == "controllers"
-
-        using = library.examples_using(entry.name)
-        using.any? ? ["", "// Examples that use it: #{using.map(&:id).join(", ")}"] : []
+        Railsui::LibraryText.source(library, entry, format: options[:format])
+      rescue Railsui::LibraryText::MissingFormat => e
+        fail_with(e.message)
       end
 
       def fail_with(*text)

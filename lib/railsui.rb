@@ -18,6 +18,8 @@ module Railsui
   autoload :AgentGuide, "railsui/agent_guide"
   autoload :FormBuilder, "railsui/form_builder"
   autoload :Library, "railsui/library"
+  autoload :LibraryText, "railsui/library_text"
+  autoload :McpServer, "railsui/mcp_server"
   autoload :EmailTheme, "railsui/email_theme"
   autoload :EmailHelper, "railsui/email_helper"
 
