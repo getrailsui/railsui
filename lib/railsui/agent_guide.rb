@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "json"
+
 module Railsui
   # Writes instructions for coding agents, so that the UI they write uses the
   # installed app kit. The classes are read from the app's own stylesheets, because
@@ -45,6 +47,9 @@ module Railsui
     # Cursor reads skills from .claude/skills too
     SKILL = ".claude/skills/railsui/SKILL.md"
     INDEX = "llms.txt"
+    # Where Claude Code and Cursor look for a project's MCP servers
+    MCP_CONFIGS = %w[.mcp.json .cursor/mcp.json].freeze
+    MCP_SERVER = {"command" => "bin/rails", "args" => ["railsui:mcp"]}.freeze
 
     # The files that make an agent load the rules
     UI_FILES = %w[
@@ -70,7 +75,13 @@ module Railsui
     # Returns the paths it wrote
     def write_all
       check_install
-      files.each { |file, (text, header)| write_block(@root.join(file), text.call, header: header) }.keys
+      written = files.each { |file, (text, header)| write_block(@root.join(file), text.call, header: header) }.keys
+      mcp? ? written + write_mcp_configs : written
+    end
+
+    # The app bundles the mcp gem, which `bin/rails railsui:mcp` needs
+    def mcp?
+      read(@root.join("Gemfile.lock")).match?(/^    mcp \(/)
     end
 
     # Updates the files that are already there, such as after a change of app kit
@@ -250,6 +261,28 @@ module Railsui
       MARKDOWN
     end
 
+    # The kit, its colors and its component classes, for the MCP server's theme tool
+    def theme_summary
+      check_install
+      <<~MARKDOWN
+        # #{@theme.to_s.titleize} app kit
+
+        #{color_rule}
+
+        ## Theme tokens
+
+        #{token_lines.join("\n")}
+
+        ## Component classes
+
+        #{classes.map { |group, names| "- #{group}: #{names.join(", ")}" }.join("\n")}
+
+        Use these classes, then Tailwind utilities for layout and spacing. Build forms with
+        `form_with(model: record, builder: Railsui::FormBuilder)` and icons with `icon "name"`
+        (Heroicons names).
+      MARKDOWN
+    end
+
     private
 
     def check_install
@@ -291,7 +324,7 @@ module Railsui
 
     def lookup_steps
       <<~MARKDOWN.strip
-        Find the component and copy its source. These commands print it from the gem:
+        #{mcp_steps}Find the component and copy its source. These commands print it from the gem:
 
         ```bash
         bin/rails railsui:list            # what there is
@@ -303,6 +336,40 @@ module Railsui
         `show` also takes a controller, helper, icon, class or token.
         In development, `/railsui` shows the components in the browser.
       MARKDOWN
+    end
+
+    def mcp_steps
+      return "" unless mcp?
+
+      <<~MARKDOWN
+        This app has the Rails UI MCP server (`bin/rails railsui:mcp`). When you have its tools,
+        use them: `railsui_search` and `railsui_show` to find and read source, `railsui_theme`
+        for the kit's colors and classes, and `railsui_plan_add` then `railsui_add` to copy a
+        page or example into the app with the partials, images and controllers it needs.
+        In Codex, add it with `codex mcp add railsui -- bin/rails railsui:mcp`.
+
+        Without the tools:
+
+      MARKDOWN
+    end
+
+    # Adds the server to each file and leaves the other servers in it alone
+    def write_mcp_configs
+      MCP_CONFIGS.filter_map do |file|
+        path = @root.join(file)
+        config = path.exist? ? JSON.parse(path.read) : {}
+        next unless config.is_a?(Hash)
+
+        servers = config["mcpServers"] ||= {}
+        next file if servers["railsui"] == MCP_SERVER
+
+        servers["railsui"] = MCP_SERVER
+        path.dirname.mkpath
+        path.write(JSON.pretty_generate(config) + "\n")
+        file
+      rescue JSON::ParserError
+        nil
+      end
     end
 
     def controller_rule
