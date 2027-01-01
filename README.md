@@ -326,14 +326,16 @@ they work without a database.
 ### MCP server
 
 Rails UI includes an [MCP](https://modelcontextprotocol.io) server, so that agents can
-search, read and add Rails UI themselves. It runs in your app, reads only the gems you
-have installed and your own files, and never connects to anything.
+search, read and add Rails UI themselves. It runs in your app, reads the gems you have
+installed and your own files, writes only when it adds something, and never connects to
+anything.
 
 The installer sets it up: it adds the `mcp` gem to the development group and the server
 to `.mcp.json` for Claude Code and `.cursor/mcp.json` for Cursor. `rails g railsui:update`
-does the same in apps that have the instructions for coding agents. For Codex, run
-`codex mcp add railsui -- bin/rails railsui:mcp`. Install with `--no-agents` to leave out
-the instructions and the server.
+does the same in apps that have the instructions for coding agents, and leaves a `railsui`
+server you have set up yourself alone. For Codex, run
+`codex mcp add railsui -- bin/rails railsui:mcp`. Install with
+`rails g railsui:install --no-agents` to leave out the instructions and the server.
 
 In an app installed before, add it yourself:
 
@@ -347,8 +349,10 @@ The tools:
 - `railsui_search` and `railsui_show`: the same as `railsui:list` and `railsui:show`
 - `railsui_theme`: your app kit's colors, theme tokens and component classes
 - `railsui_plan_add`: what adding a page or example would change, without changing it
-- `railsui_add`: adds it, with the partials, images and Stimulus controllers it needs.
-  It never replaces a file of yours that differs unless you say so.
+- `railsui_add`: adds it, with the partials, images and Stimulus controllers it needs. A
+  page also gets its route and its place in `config/railsui.yml`, and a controller its
+  line in `app/javascript/controllers/railsui/index.js`. It only adds views inside
+  `app/views`, and never replaces a file of yours that differs unless you say so.
 
 ### Add a page or example
 
@@ -361,7 +365,8 @@ bin/rails g railsui:add components/modal/base # becomes app/views/components/_mo
 bin/rails g railsui:add pages/pricing --pretend # only show what it would do
 ```
 
-A page copied with `--to` is yours: updating Rails UI won't change it. Add `--overwrite`
+A page copied with `--to` is yours: updating Rails UI won't change it. The path has to be
+in `app/views`. Add `--overwrite`
 to replace files that differ from Rails UI.
 
 ### Only AGENTS.md

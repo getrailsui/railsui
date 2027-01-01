@@ -33,8 +33,12 @@ module Railsui
     end
 
     PAGE_TYPES = %w[pages shared layouts].freeze
-    PARTIAL = /render\s*\(?\s*(?:partial:\s*)?["']rui\/([\w\/-]+)["']/
+    PARTIAL = /render\s*\(?\s*(?:(?:partial|layout):\s*)?["']((?:layouts\/)?rui\/[\w\/-]+)["']/
     IMAGE = /["'](railsui\/[\w\/.-]+\.(?:png|jpe?g|svg|webp|gif|avif))["']/
+    # "railsui/photos/#{file}.jpg": the file is picked at render time, so copy the folder
+    IMAGE_FOLDER = /["'](railsui\/[\w\/-]+)\/[\w.-]*#\{/
+    IMAGE_FILES = "*.{png,jpg,jpeg,svg,webp,gif,avif}"
+    ROUTES_DRAW = /^Rails\.application\.routes\.draw do[^\n]*\n/
     CONTROLLER_ATTRIBUTES = [/data-controller="([\w\s-]+)"/, /\bcontroller:\s*["']([\w\s-]+)["']/].freeze
 
     def initialize(library:, root: Rails.root)
@@ -68,14 +72,24 @@ module Railsui
           "Keep them, or add again with overwrite to replace them."
       end
 
+      written = []
       plan.copies.each do |copy|
         next if copy.status == :identical
 
         copy.to.dirname.mkpath
         copy.text ? copy.to.write(copy.text) : FileUtils.cp(copy.from, copy.to)
+        written << copy.to.relative_path_from(@root).to_s
       end
-      plan.edits.each { |edit| edit[:apply].call }
+      plan.edits.each do |edit|
+        edit[:apply].call
+        written << edit[:description]
+      end
       plan
+    rescue Error
+      raise
+    rescue => e
+      done = written.any? ? " It had already done: #{written.join(", ")}." : " Nothing was written."
+      raise Error, "Adding #{plan.entry.id} stopped: #{e.message}.#{done}"
     end
 
     private
@@ -94,7 +108,7 @@ module Railsui
 
     def plan_view(entry, to)
       default = @root.join("app", entry.path.relative_path_from(@kit))
-      target = to ? @root.join(to) : default
+      target = to ? target_for(to) : default
       add_copy(entry.path, target)
       follow(entry.path.read)
       return unless entry.type == "pages"
@@ -117,7 +131,7 @@ module Railsui
       format, _, code = erb || html
       raise Error, "#{entry.id} has no ERB or HTML to copy." unless code
 
-      target = @root.join(to || "app/views/components/_#{entry.name.tr("/", "_").tr("-", "_")}.html.erb")
+      target = to ? target_for(to) : @root.join("app/views/components/_#{entry.name.tr("/", "_").tr("-", "_")}.html.erb")
       add_copy(nil, target, text: code.strip + "\n")
       follow(code)
       @notes << "Copied the #{format.upcase} of #{entry.id}. Render it with `render \"#{partial_name(target)}\"`." if partial_name(target)
@@ -127,12 +141,18 @@ module Railsui
     def follow(text)
       text.scan(PARTIAL).flatten.uniq.each do |name|
         *dirs, base = name.split("/")
-        add_view_dependency(@kit.join("views/rui", *dirs, "_#{base}.html.erb"))
+        add_view_dependency(@kit.join("views", *dirs, "_#{base}.html.erb"))
       end
 
       text.scan(IMAGE).flatten.uniq.each do |image|
         source = @kit.join("images", image)
         source.exist? ? add_copy(source, @root.join("app/assets/images", image)) : nil
+      end
+
+      text.scan(IMAGE_FOLDER).flatten.uniq.each do |folder|
+        @kit.join("images", folder).glob(IMAGE_FILES).sort.each do |source|
+          add_copy(source, @root.join("app/assets/images", source.relative_path_from(@kit.join("images"))))
+        end
       end
 
       CONTROLLER_ATTRIBUTES.flat_map { |pattern| text.scan(pattern).flatten }.flat_map(&:split).uniq.each do |name|
@@ -201,16 +221,35 @@ module Railsui
       return if routes.read.match?(/get\s+["']#{Regexp.escape(page)}["'],\s*to:\s*["']pages##{Regexp.escape(page)}["']/)
 
       line = "    get \"#{page}\", to: \"pages##{page}\"\n"
+      unless routes.read.match?(/^\s*namespace :rui do\r?\n/) || routes.read.match?(ROUTES_DRAW)
+        @notes << "Add the route to config/routes.rb yourself, inside `namespace :rui do`: #{line.strip}"
+        return
+      end
+
       @edits << {description: "config/routes.rb: add #{line.strip} in namespace :rui",
                  apply: -> {
                    text = routes.read
-                   text = if text.match?(/^\s*namespace :rui do\n/)
-                     text.sub(/^(\s*namespace :rui do\n)/) { "#{$1}#{line}" }
+                   text = if text.match?(/^\s*namespace :rui do\r?\n/)
+                     text.sub(/^(\s*namespace :rui do\r?\n)/) { "#{$1}#{line}" }
                    else
-                     text.sub("Rails.application.routes.draw do\n", "Rails.application.routes.draw do\n  namespace :rui do\n#{line}  end\n\n")
+                     text.sub(ROUTES_DRAW) { "#{$&}  namespace :rui do\n#{line}  end\n\n" }
                    end
                    routes.write(text)
                  }}
+    end
+
+    # A path the agent or person gave: it has to stay in the app's views
+    def target_for(to)
+      raise Error, "Give a path inside the app, such as app/views/projects/index.html.erb, not #{to}." if Pathname(to).absolute?
+
+      target = @root.join(to).cleanpath
+      views = @root.join("app/views").cleanpath
+      unless target.to_s.start_with?("#{views}/")
+        raise Error, "#{to} is outside app/views. Rails UI only adds views there."
+      end
+      raise Error, "#{to} is a folder. Give a file name, such as #{File.join(to, "index.html.erb")}." if target.directory?
+
+      target
     end
 
     # The same choice as the pages controller the installer adds

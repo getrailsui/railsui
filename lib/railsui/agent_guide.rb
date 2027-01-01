@@ -87,7 +87,8 @@ module Railsui
         next unless config.is_a?(Hash)
 
         servers = config["mcpServers"] ||= {}
-        next file if servers["railsui"] == MCP_SERVER
+        # An entry already there is the developer's, whatever its command: leave it
+        next if !servers.is_a?(Hash) || servers.key?("railsui")
 
         servers["railsui"] = MCP_SERVER
         path.dirname.mkpath

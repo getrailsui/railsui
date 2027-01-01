@@ -93,6 +93,37 @@ class TestInstaller < Minitest::Test
     assert_includes error.message, "can't be added"
   end
 
+  def test_only_adds_inside_the_apps_views
+    ["/tmp/outside.html.erb", "../outside.html.erb", "app/views/../../config/routes.rb", "config/routes.rb"].each do |to|
+      error = assert_raises(Railsui::Installer::Error, to) { installer.plan("components/modal/base", to: to) }
+      assert_match(/inside the app|outside app\/views/, error.message)
+    end
+
+    write "app/views/admin/.keep", ""
+    error = assert_raises(Railsui::Installer::Error) { installer.plan("pages/dashboard", to: "app/views/admin") }
+    assert_includes error.message, "is a folder"
+  end
+
+  def test_leaves_a_routes_file_it_cannot_place_the_route_in_to_the_person
+    write "config/routes.rb", "Rails.application.routes.draw do |map| # custom\nend\n"
+    plan = installer.plan("pages/pricing")
+    assert plan.edits.any? { |edit| edit[:description].include?("routes.rb") }, "a draw line with arguments still works"
+
+    write "config/routes.rb", "MyApp::Application.routes.draw do\nend\n"
+    plan = installer.plan("pages/pricing")
+    assert plan.edits.none? { |edit| edit[:description].include?("routes.rb") }
+    assert plan.notes.any? { |note| note.include?(%(get "pricing", to: "pages#pricing")) }
+  end
+
+  def test_says_what_it_wrote_when_adding_stops_partway
+    plan = installer.plan("pages/pricing")
+    plan.edits.unshift({description: "a failing edit", apply: -> { raise Errno::EACCES, "routes.rb" }})
+
+    error = assert_raises(Railsui::Installer::Error) { installer.apply(plan) }
+    assert_includes error.message, "stopped"
+    assert_includes error.message, "app/views/rui/pages/pricing.html.erb"
+  end
+
   private
 
   def installer = Railsui::Installer.new(library: Railsui::Library.new(root: @root, theme: "hound"), root: @root)

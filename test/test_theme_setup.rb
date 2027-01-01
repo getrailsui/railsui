@@ -129,7 +129,7 @@ class TestThemeSetup < Minitest::Test
     gemfile = in_app("Gemfile", "source \"https://rubygems.org\"\n")
 
     @setup.add_mcp_gem
-    assert_equal [[:gem, ["mcp", {group: :development}]]], calls
+    assert_equal [[:gem, ["mcp", "~> 1.9", {group: :development}]]], calls
 
     calls.clear
     gemfile.write("gem \"mcp\", group: :development\n")
@@ -145,6 +145,29 @@ class TestThemeSetup < Minitest::Test
 
     @setup.add_mcp_gem(bundle: true)
     assert_equal [:gem, :run], calls.map(&:first)
+  ensure
+    FileUtils.rm_f(gemfile) if gemfile
+  end
+
+  def test_puts_the_gemfile_back_when_the_mcp_gem_will_not_install
+    calls = record(:say)
+    gemfile = in_app("Gemfile", "source \"https://rubygems.org\"\n")
+    @setup.define_singleton_method(:gem) { |*| gemfile.write(gemfile.read + "gem \"mcp\"\n") }
+    @setup.define_singleton_method(:run) { |*| false }
+
+    @setup.add_mcp_gem(bundle: true)
+    assert_equal "source \"https://rubygems.org\"\n", gemfile.read
+    assert calls.any? { |_, (text)| text.include?("bundle add mcp") }
+  ensure
+    FileUtils.rm_f(gemfile) if gemfile
+  end
+
+  def test_sees_the_mcp_gem_written_with_parentheses
+    calls = record(:gem, :run)
+    gemfile = in_app("Gemfile", "gem(\"mcp\", group: :development)\n")
+
+    @setup.add_mcp_gem(bundle: true)
+    assert_empty calls
   ensure
     FileUtils.rm_f(gemfile) if gemfile
   end

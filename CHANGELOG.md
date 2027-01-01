@@ -12,7 +12,8 @@ Notes start at 3.5.0. For older versions, see the
   and classes, and add a page or example with the partials, images and controllers it
   needs. The installer adds the `mcp` gem to the development group and sets the
   server up for Claude Code and Cursor; `rails g railsui:update` does the same in apps
-  with the instructions for coding agents. `--no-agents` leaves it out.
+  with the instructions for coding agents, and leaves a `railsui` server you set up
+  yourself alone. `rails g railsui:install --no-agents` leaves it out.
 - `rails g railsui:add NAME` copies a page, partial, layout, example or Stimulus
   controller into the app with what it needs. Kit pages get their route back. Use
   `--to` to copy into your own views, and `--pretend` to see the plan first.
