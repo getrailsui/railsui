@@ -18,6 +18,19 @@ class TestMcpServer < TestLookupCommand
     assert_equal %w[railsui_search railsui_show railsui_theme railsui_plan_add railsui_add], names
   end
 
+  # A client treats a tool without destructiveHint as destructive, and may
+  # ask before each call, so only railsui_add may say it is
+  def test_only_railsui_add_can_change_files
+    tools = talk({method: "tools/list"}).last.dig("result", "tools").to_h { |tool| [tool["name"], tool["annotations"]] }
+
+    tools.except("railsui_add").each do |name, hints|
+      assert_equal true, hints["readOnlyHint"], name
+      assert_equal false, hints["destructiveHint"], name
+    end
+    assert_equal false, tools["railsui_add"]["readOnlyHint"]
+    assert_equal true, tools["railsui_add"]["destructiveHint"]
+  end
+
   def test_tells_the_agent_which_kit_the_app_uses
     init = talk.first
 
