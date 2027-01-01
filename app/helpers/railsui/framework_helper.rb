@@ -6,7 +6,7 @@ module Railsui
 
     def framework_version
       package_version = nil
-      version = File.open(Rails.root.join("package.json")) do |f|
+      File.open(Rails.root.join("package.json")) do |f|
         f.each_line do |line|
           if line =~ /"tailwindcss"/
             package_version = line.match(/(?<=\")[^\"]*\d+\.\d+\.\d+[^\s,\"]*/)[0]
