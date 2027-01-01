@@ -5,6 +5,8 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+## [3.11.0] - 2027-01-01
+
 ### Added
 
 - An MCP server for coding agents, `bin/rails railsui:mcp`. Agents in Claude Code,
