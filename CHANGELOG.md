@@ -5,6 +5,8 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+## [3.11.1] - 2027-01-01
+
 ### Fixed
 
 - The MCP server's search, show, theme and plan tools now say they change nothing
