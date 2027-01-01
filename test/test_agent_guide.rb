@@ -247,6 +247,18 @@ class TestAgentGuide < Minitest::Test
     assert_includes read(".claude/rules/railsui.md"), "codex mcp add railsui"
   end
 
+  def test_keeps_the_developers_own_railsui_server
+    @root.join("Gemfile.lock").write("GEM\n  specs:\n    mcp (1.15.0)\n")
+    mine = {"type" => "stdio", "command" => "bundle", "args" => %w[exec rails railsui:mcp], "env" => {"RAILS_ENV" => "development"}}
+    @root.join(".mcp.json").write(JSON.generate({"mcpServers" => {"railsui" => mine}}))
+    @root.join(".cursor").mkpath
+    @root.join(".cursor/mcp.json").write(JSON.generate({"mcpServers" => []}))
+
+    assert_empty guide.write_mcp_configs
+    assert_equal mine, JSON.parse(read(".mcp.json")).dig("mcpServers", "railsui")
+    assert_equal [], JSON.parse(read(".cursor/mcp.json"))["mcpServers"]
+  end
+
   def test_leaves_an_mcp_config_it_cannot_read_alone
     @root.join("Gemfile.lock").write("GEM\n  specs:\n    mcp (1.15.0)\n")
     @root.join(".mcp.json").write("{ not json")

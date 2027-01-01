@@ -718,10 +718,18 @@ module Railsui
       gemfile = Rails.root.join("Gemfile")
       lockfile = Rails.root.join("Gemfile.lock")
       return unless gemfile.exist?
-      return if gemfile.read.match?(/^\s*gem\s+["']mcp["']/) || (lockfile.exist? && lockfile.read.match?(/^    mcp \(/))
+      before = gemfile.read
+      return if before.match?(/^\s*gem[\s(]+["']mcp["']/) || (lockfile.exist? && lockfile.read.match?(/^    mcp \(/))
 
-      gem "mcp", group: :development
-      Bundler.with_original_env { run "bundle install" } if bundle
+      gem "mcp", "~> 1.9", group: :development
+      return unless bundle
+
+      # A Gemfile naming a gem the lockfile lacks stops every bin/rails command
+      if Bundler.with_original_env { run "bundle install" } == false
+        gemfile.write(before)
+        say "Couldn't install the mcp gem, so the Gemfile is as it was. For the MCP server later: " \
+          "bundle add mcp --group development", :yellow
+      end
     end
 
     def copy_railsui_routes
