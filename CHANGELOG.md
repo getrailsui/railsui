@@ -5,6 +5,12 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+### Fixed
+
+- The MCP server's search, show, theme and plan tools now say they change nothing
+  (`destructiveHint: false`). Without it, agents treated them as destructive and
+  could ask before every call.
+
 ## [3.11.0] - 2027-01-01
 
 ### Added

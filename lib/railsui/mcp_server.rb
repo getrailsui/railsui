@@ -31,7 +31,7 @@ module Railsui
           type: {type: "string", enum: Library::TYPES.keys, description: "Only this type of entry"}
         }
       )
-      annotations(read_only_hint: true, idempotent_hint: true, open_world_hint: false)
+      annotations(read_only_hint: true, destructive_hint: false, idempotent_hint: true, open_world_hint: false)
 
       def self.call(server_context:, query: nil, type: nil)
         library = server_context[:library]
@@ -60,7 +60,7 @@ module Railsui
         },
         required: ["name"]
       )
-      annotations(read_only_hint: true, idempotent_hint: true, open_world_hint: false)
+      annotations(read_only_hint: true, destructive_hint: false, idempotent_hint: true, open_world_hint: false)
 
       def self.call(name:, server_context:, format: nil)
         library = server_context[:library]
@@ -86,7 +86,7 @@ module Railsui
       description "This app's Rails UI kit: its brand colors and theme tokens, and the component classes in its " \
                   "stylesheets (buttons, forms, cards, badges and more). Read it before styling new UI."
       input_schema(properties: {})
-      annotations(read_only_hint: true, idempotent_hint: true, open_world_hint: false)
+      annotations(read_only_hint: true, destructive_hint: false, idempotent_hint: true, open_world_hint: false)
 
       def self.call(server_context:)
         guide = AgentGuide.new(root: server_context[:root], theme: server_context[:library].theme)
@@ -110,7 +110,7 @@ module Railsui
                   "every file it needs (partials, layout, images, controllers), which the app already has, and the route " \
                   "and config changes. Changes nothing. Run it before railsui_add."
       input_schema(ADD_SCHEMA)
-      annotations(read_only_hint: true, idempotent_hint: true, open_world_hint: false)
+      annotations(read_only_hint: true, destructive_hint: false, idempotent_hint: true, open_world_hint: false)
 
       def self.call(name:, server_context:, to: nil)
         installer = Installer.new(library: server_context[:library], root: server_context[:root])
