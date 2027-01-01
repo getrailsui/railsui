@@ -49,13 +49,13 @@ class TestEngine < Minitest::Test
     controller.define_singleton_method(:root_path) { |*| "/railsui" }
     controller.define_singleton_method(:redirect_to) { |path, **options| redirect = [path, options] }
     original = Railsui::Configuration.method(:update)
-    Railsui::Configuration.define_singleton_method(:update) { |*| raise ArgumentError, "Invalid email" }
+    replace_method(Railsui::Configuration, :update) { |*| raise ArgumentError, "Invalid email" }
 
     controller.create
 
     assert_equal ["/railsui", { alert: "Invalid email" }], redirect
   ensure
-    Railsui::Configuration.define_singleton_method(:update, original) if original
+    replace_method(Railsui::Configuration, :update, original) if original
   end
 
   private

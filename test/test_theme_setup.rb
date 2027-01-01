@@ -44,7 +44,7 @@ class TestThemeSetup < Minitest::Test
     routes = Rails.root.join("config/routes.rb")
     FileUtils.mkdir_p(routes.dirname)
     routes.write("Rails.application.routes.draw do\nend\n")
-    @setup.define_singleton_method(:insert_into_file) do |file, text, after:, **|
+    replace_method(@setup, :insert_into_file) do |file, text, after:, **|
       File.write(file, File.read(file).sub(after) { after + text })
     end
     2.times { @setup.copy_railsui_routes }
@@ -91,9 +91,9 @@ class TestThemeSetup < Minitest::Test
 
   def test_installs_the_gems_that_action_text_adds
     commands = []
-    @setup.define_singleton_method(:rails_command) { |command| commands << command }
-    @setup.define_singleton_method(:run) { |command| commands << "#{command} #{ENV["RUBYOPT"].to_s[/bundler.setup/]}".strip }
-    @setup.define_singleton_method(:action_text_installed?) { false }
+    replace_method(@setup, :rails_command) { |command| commands << command }
+    replace_method(@setup, :run) { |command| commands << "#{command} #{ENV["RUBYOPT"].to_s[/bundler.setup/]}".strip }
+    replace_method(@setup, :action_text_installed?) { false }
     @setup.install_gems
 
     assert_equal ["action_text:install", "bundle install"], commands.last(2)
@@ -116,7 +116,7 @@ class TestThemeSetup < Minitest::Test
 
   def test_unreadable_agent_instructions_do_not_stop_an_update
     FileUtils.mkdir_p(Rails.root.join("AGENTS.md"))
-    @setup.define_singleton_method(:say) { |text = "", *| puts text }
+    replace_method(@setup, :say) { |text = "", *| puts text }
     output, = capture_io { @setup.write_agent_guide("hound", only_refresh: true) }
 
     assert_includes output, "Skipped the instructions"
@@ -152,8 +152,8 @@ class TestThemeSetup < Minitest::Test
   def test_puts_the_gemfile_back_when_the_mcp_gem_will_not_install
     calls = record(:say)
     gemfile = in_app("Gemfile", "source \"https://rubygems.org\"\n")
-    @setup.define_singleton_method(:gem) { |*| gemfile.write(gemfile.read + "gem \"mcp\"\n") }
-    @setup.define_singleton_method(:run) { |*| false }
+    replace_method(@setup, :gem) { |*| gemfile.write(gemfile.read + "gem \"mcp\"\n") }
+    replace_method(@setup, :run) { |*| false }
 
     @setup.add_mcp_gem(bundle: true)
     assert_equal "source \"https://rubygems.org\"\n", gemfile.read
@@ -218,7 +218,7 @@ class TestThemeSetup < Minitest::Test
   # Replaces generator actions with a log of their calls
   def record(*names)
     calls = []
-    names.each { |name| @setup.define_singleton_method(name) { |*args, **options| calls << [name, options.empty? ? args : [*args, options]] } }
+    names.each { |name| replace_method(@setup, name) { |*args, **options| calls << [name, options.empty? ? args : [*args, options]] } }
     calls
   end
 
@@ -230,15 +230,15 @@ class TestThemeSetup < Minitest::Test
   end
 
   def quietly
-    @setup.define_singleton_method(:say) { |*| }
+    replace_method(@setup, :say) { |*| }
     yield
   end
 
   # Returns what was printed, and the exit status if it stopped
   def run_setup_check(options, input:)
     status = nil
-    @setup.define_singleton_method(:options) { options }
-    @setup.define_singleton_method(:say) { |text = "", *| puts text }
+    replace_method(@setup, :options) { options }
+    replace_method(@setup, :say) { |text = "", *| puts text }
     original = $stdin
     $stdin = StringIO.new(input)
     output, = capture_io do

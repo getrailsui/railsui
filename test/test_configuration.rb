@@ -35,10 +35,10 @@ class TestConfiguration < Minitest::Test
   def record_commands
     commands = []
     original = Railsui.method(:run_command)
-    Railsui.define_singleton_method(:run_command) { |command| commands << command }
+    replace_method(Railsui, :run_command) { |command| commands << command }
     yield
     commands
   ensure
-    Railsui.define_singleton_method(:run_command, original)
+    replace_method(Railsui, :run_command, original)
   end
 end

@@ -27,3 +27,15 @@ end
 Minitest.after_run { FileUtils.rm_rf(TestApp.root) }
 
 TestApp.initialize!
+
+# Stands a method in for a test. Defining over an existing method makes Ruby warn
+# "method redefined", so the old one is removed first. Pass the Method from
+# target.method(name) to put the real one back.
+module ReplaceMethod
+  def replace_method(target, name, body = nil, &block)
+    methods = target.singleton_class
+    methods.remove_method(name) if methods.method_defined?(name, false) || methods.private_method_defined?(name, false)
+    target.define_singleton_method(name, body || block)
+  end
+end
+Minitest::Test.include(ReplaceMethod)
