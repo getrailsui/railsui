@@ -139,7 +139,7 @@ module Railsui
 
         # Run bundle install to ensure all gems are available
         say "Running bundle install...", :yellow
-        run "bundle install"
+        bundle_install
 
         # migrate
         rails_command "db:migrate"
