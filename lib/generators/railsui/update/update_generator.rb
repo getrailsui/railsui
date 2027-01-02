@@ -56,7 +56,7 @@ module Railsui
 
         # Run bundle install to ensure all gems are available
         say "Running bundle install...", :yellow
-        run "bundle install"
+        bundle_install
 
         @config.save
         say "✅ Configuration updated successfully for #{@build_mode} mode", :green

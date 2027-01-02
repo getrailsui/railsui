@@ -99,6 +99,25 @@ class TestThemeSetup < Minitest::Test
     assert_equal ["action_text:install", "bundle install"], commands.last(2)
   end
 
+  def test_installs_gems_outside_the_bundler_of_the_app
+    rubyopt = ENV["RUBYOPT"]
+    ENV["RUBYOPT"] = "-rbundler/setup"
+    seen = nil
+    replace_method(@setup, :run) { |_command| seen = ENV["RUBYOPT"].to_s }
+    @setup.bundle_install
+
+    refute_includes seen, "bundler/setup"
+  ensure
+    ENV["RUBYOPT"] = rubyopt
+  end
+
+  # A plain `run "bundle install"` fails on a gem the generator has just added
+  def test_generators_install_gems_through_bundle_install
+    Railsui::Engine.root.glob("lib/generators/railsui/**/*_generator.rb").each do |file|
+      refute_match(/run\(? ?["']bundle install/, file.read, file.basename.to_s)
+    end
+  end
+
   def test_sets_a_mailer_host_for_tests_once
     config = in_app("config/environments/test.rb", "Rails.application.configure do\n  config.eager_load = false\nend\n")
     2.times { @setup.set_mailer_host_for_tests }

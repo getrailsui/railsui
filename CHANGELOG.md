@@ -5,6 +5,12 @@ Notes start at 3.5.0. For older versions, see the
 
 ## [Unreleased]
 
+### Fixed
+
+- `rails railsui:install` finishes on a machine that doesn't have the `mcp` gem yet.
+  It used to stop at `bundle install`, so the migrations didn't run and the MCP server
+  wasn't added to `.mcp.json` and `.cursor/mcp.json`.
+
 ## [3.11.1] - 2027-01-01
 
 ### Fixed

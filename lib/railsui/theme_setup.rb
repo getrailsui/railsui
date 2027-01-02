@@ -11,12 +11,17 @@ module Railsui
       # Only install Action Text if not already installed
       unless action_text_installed?
         rails_command "action_text:install"
-        # It can add image_processing to the Gemfile, and Rails commands fail until that is
-        # installed. So does Bundler itself, unless it leaves the environment of this app.
-        Bundler.with_original_env { run "bundle install" }
+        # It can add image_processing to the Gemfile, and Rails commands fail until that is installed
+        bundle_install
       else
         say "✓ Action Text already installed", :green
       end
+    end
+
+    # Bundler stops on a gem the Gemfile names but this machine doesn't have yet, unless it
+    # leaves the environment of this app
+    def bundle_install
+      Bundler.with_original_env { run "bundle install" }
     end
 
     def action_text_installed?
@@ -725,7 +730,7 @@ module Railsui
       return unless bundle
 
       # A Gemfile naming a gem the lockfile lacks stops every bin/rails command
-      if Bundler.with_original_env { run "bundle install" } == false
+      if bundle_install == false
         gemfile.write(before)
         say "Couldn't install the mcp gem, so the Gemfile is as it was. For the MCP server later: " \
           "bundle add mcp --group development", :yellow
